@@ -1,0 +1,43 @@
+{
+  "network": "Stellar Testnet",
+  "generatedAt": "2026-12-27T09:57:05.864Z",
+  "job": "Yaba Heights",
+  "worker": "Field worker",
+  "status": "Active",
+  "capXLM": 5,
+  "spentXLM": 3,
+  "unusedXLM": 2,
+  "partialReceipts": false,
+  "scope": "Direct XLM transfers to any recipient",
+  "ownerAccount": "CC3MB4SWC3XPD3K4UWMZKUUDKGF6TMPSU63SQXJLQ6ABHWQRFCM5XIYI",
+  "workerPublicKey": "GDXWCH3NNZL6HL5LFJBT4UJKDPS32FPGDNXVQOG56T2FVOKFEOHJ272Y",
+  "ruleId": 1,
+  "lastObservedLedger": 6468353,
+  "validThroughLedger": 6469066,
+  "note": "Latest observed spending, including confirmed payments. Activity includes available receipts and local attempts. Notes and names are local labels.",
+  "events": [
+    {
+      "kind": "blocked",
+      "title": "GBZZ4N…M2NDJ",
+      "detail": "Extra supplies",
+      "amount": 3,
+      "recipient": "GBZZ4N6Y3Z4KOUEL46WLLFSAAR35J27C5I46CHMKBFHS75ROUOMM2NDJ",
+      "denial": {
+        "code": 3221,
+        "ledger": 6468352,
+        "diagnosticXdr": "AAAAAAAAAAAAAAABtiJiAH+a9pUYlZfWVzET05Na/Lu/YZEupUztFzfrnNwAAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAAAAAyVAAAAEAAAAAEAAAACAAAADgAAABtmYWlsaW5nIHdpdGggY29udHJhY3QgZXJyb3IAAAAAAwAADJU="
+      },
+      "time": "2026-12-27T09:57:01.890Z"
+    },
+    {
+      "kind": "payment",
+      "title": "GBZZ4N…M2NDJ",
+      "detail": "Pipe fittings",
+      "amount": 3,
+      "recipient": "GBZZ4N6Y3Z4KOUEL46WLLFSAAR35J27C5I46CHMKBFHS75ROUOMM2NDJ",
+      "time": "2026-12-27T09:57:00.000Z",
+      "hash": "18019a5da88c9621eed032a6f8f2af4b52ae42ff18aa55f2ccc19325a327244d",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/18019a5da88c9621eed032a6f8f2af4b52ae42ff18aa55f2ccc19325a327244d"
+    }
+  ]
+}

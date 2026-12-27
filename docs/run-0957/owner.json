@@ -1,0 +1,46 @@
+{
+  "network": "Stellar Testnet",
+  "generatedAt": "2026-12-27T09:57:17.012Z",
+  "job": "Yaba Heights",
+  "worker": "Field worker",
+  "status": "Revoked",
+  "capXLM": 5,
+  "spentXLM": 3,
+  "unusedXLM": 2,
+  "partialReceipts": false,
+  "scope": "Direct XLM transfers to any recipient",
+  "ownerAccount": "CC3MB4SWC3XPD3K4UWMZKUUDKGF6TMPSU63SQXJLQ6ABHWQRFCM5XIYI",
+  "workerPublicKey": "GDXWCH3NNZL6HL5LFJBT4UJKDPS32FPGDNXVQOG56T2FVOKFEOHJ272Y",
+  "ruleId": 1,
+  "lastObservedLedger": 6468353,
+  "validThroughLedger": 6469066,
+  "note": "Latest observed spending, including confirmed payments. Activity includes available receipts and local attempts. Notes and names are local labels.",
+  "events": [
+    {
+      "kind": "revoke",
+      "title": "Worker access revoked",
+      "detail": "Field worker",
+      "time": "2026-12-27T09:57:15.048Z",
+      "hash": "0abc26a79b662acbfe2062e9510bb36c74176eefc63def4fe454c92dc06ab8ce",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/0abc26a79b662acbfe2062e9510bb36c74176eefc63def4fe454c92dc06ab8ce"
+    },
+    {
+      "amount": 3,
+      "recipient": "GBZZ4N6Y3Z4KOUEL46WLLFSAAR35J27C5I46CHMKBFHS75ROUOMM2NDJ",
+      "kind": "payment",
+      "title": "GBZZ4N…M2NDJ",
+      "detail": "Stellar transfer",
+      "time": "2026-12-27T09:57:00.000Z",
+      "hash": "18019a5da88c9621eed032a6f8f2af4b52ae42ff18aa55f2ccc19325a327244d",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/18019a5da88c9621eed032a6f8f2af4b52ae42ff18aa55f2ccc19325a327244d"
+    },
+    {
+      "kind": "grant",
+      "title": "Worker access granted",
+      "detail": "Field worker",
+      "time": "2026-12-27T09:56:40.510Z",
+      "hash": "bfd4bdf1de0e3226afc75d97c6b29ede623eb7fc402707d130eb3274b0b227ed",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/bfd4bdf1de0e3226afc75d97c6b29ede623eb7fc402707d130eb3274b0b227ed"
+    }
+  ]
+}

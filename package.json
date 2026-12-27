@@ -1,0 +1,42 @@
+{
+  "name": "sitespend-stellar",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "overrides": {
+    "@stellar/stellar-sdk": {
+      "axios": "1.23.0"
+    }
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "verify:demo": "npm run build && node tests/demo.mjs",
+    "verify:receipts": "npm run build && node tests/receipts.mjs",
+    "verify:testnet": "npm run build && node tests/testnet.mjs",
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "format": "prettier --write src tests vite.config.ts index.html README.md \"docs/*.md\""
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
+    "@stellar/stellar-sdk": "^17.4.0",
+    "lucide-react": "^1.96.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "smart-account-kit": "0.11.1",
+    "smart-account-kit-bindings": "^0.6.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  }
+}
