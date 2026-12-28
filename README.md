@@ -1,14 +1,24 @@
-# Ààlà
+# Ààlà — Spending limits for field workers
 
-**Give a crew member a temporary budget for a supply run. They can pay from the business account without borrowing the owner’s key or fronting the money.**
+**Give a worker a temporary budget on Stellar.** The owner sets a spending limit and an end time with a passkey. The worker uses their own key to pay suppliers from the business account, without paying out of pocket or waiting for the owner to come online.
 
-The Yorùbá word [ààlà](https://www.yorubadeck.com/dictionary/%C3%A0%C3%A0l%C3%A0) means “limit” or “boundary.” The owner sets how much a worker can spend and when access ends.
+[Try the demo on Vercel](https://site-spend-three.vercel.app/) · [Watch the 55-second demo on YouTube](https://youtu.be/26v5uTeDr4c) · [Verify five Testnet transactions](https://site-spend-three.vercel.app/#proof)
 
-A pipe bursts at Yaba Heights in Lagos. Tunde needs fittings. The owner is across town. With a passkey, the owner can authorize Tunde to spend **up to 5 XLM for about an hour**. His first 3 XLM payment goes through. A second 3 XLM purchase would exceed the total, so the spending policy blocks it. When the job ends, the owner revokes access. There’s no unused cash advance to collect.
+You can explore the simulation and check the recorded transactions without a wallet. If Vercel is unavailable, [open the demo on GitHub Pages](https://code-kaybee.github.io/SiteSpend/).
 
-[Try Ààlà](https://code-kaybee.github.io/SiteSpend/) · [Watch the 55-second demo](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) · [Check receipts on Stellar](https://code-kaybee.github.io/SiteSpend/#proof) · [Inspect all five transactions](docs/TESTNET.md) · [Final job report](public/Aala-job-report.pdf)
+## Why the first 3 XLM payment succeeds and the second fails
+
+[Ààlà](https://www.yorubadeck.com/dictionary/%C3%A0%C3%A0l%C3%A0) means “limit” or “boundary” in Yorùbá. In our Testnet walkthrough, a pipe bursts at Yaba Heights in Lagos. Tunde needs fittings, but the owner is across town. She authorizes him to spend **up to 5 XLM for about an hour**.
+
+Tunde’s first **3 XLM** payment settles. Another 3 XLM would bring the total to 6 XLM, so the Soroban spending policy rejects the second payment during signed simulation. The app submits no second transfer. The owner revokes access and keeps the unused **2 XLM** in the business account.
+
+[Inspect the Testnet evidence](docs/TESTNET.md) · [Open the final report (PDF)](public/Aala-job-report.pdf) · [Watch the backup video (MP4)](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2)
+
+The interactive demo shown below uses a separate simulated job with a **500 XLM** budget.
 
 ![Ààlà’s simulated Yaba Heights job with a remaining budget, worker controls and payment history](public/overview.png)
+
+Built for [Stellar Hacks Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) · [Read the launch post on X](https://x.com/scholars_six/status/2137592410750546225)
 
 ## How to run
 
