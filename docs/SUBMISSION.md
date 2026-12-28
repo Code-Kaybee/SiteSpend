@@ -1,6 +1,6 @@
-# SiteSpend
+# Ààlà
 
-[Try the demo](https://code-kaybee.github.io/SiteSpend/) · [Watch the video](https://code-kaybee.github.io/SiteSpend/SiteSpend-demo.mp4) · [View the source](https://github.com/Code-Kaybee/SiteSpend)
+[Try the demo](https://code-kaybee.github.io/SiteSpend/) · [Watch the video](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4) · [View the source](https://github.com/Code-Kaybee/SiteSpend)
 
 ## One line
 
@@ -10,11 +10,11 @@ Give a field worker a temporary spending limit on a business account, with every
 
 A pipe bursts at a Lagos construction site. The plumber needs fittings and the owner is across town. With a cash advance, the contractor has to reconcile the change. If the plumber pays out of pocket, he has to wait for reimbursement.
 
-SiteSpend lets the owner approve a worker’s public key, a budget and an expiry with a passkey. The worker signs purchases independently. The business pays the recipient directly. The owner can end access early, reconcile the transfers and download a job report. Unused funds stay in the business account.
+Ààlà means “limit” in Yorùbá. With a passkey, the owner approves the worker’s public key, a spending cap and a time limit. The worker signs purchases independently. The business pays the recipient directly. The owner can end access early, reconcile the transfers and download a job report. Unused funds stay in the business account.
 
 ## Why this fits Full Orbit
 
-We used Stellar’s delegated authorization for a human supply run. Smart Account Kit handles the owner passkey and rule changes. An OpenZeppelin Soroban spending policy caps the sum of the worker’s XLM transfers. SiteSpend matches policy events to token transfers so the owner can independently see what settled, even when the worker uses a separate browser.
+We used Stellar’s delegated authorization for a human supply run. Smart Account Kit handles the owner passkey and rule changes. An OpenZeppelin Soroban spending policy caps the sum of the worker’s XLM transfers. Ààlà matches policy events to token transfers so the owner can independently see what settled, even when the worker uses a separate browser.
 
 ## What to watch
 

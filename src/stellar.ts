@@ -146,7 +146,7 @@ async function accountInstance(owner: string) {
     code.type !== 'contractExecutableWasm' ||
     xdr.encodeBytes(code.wasmHash.toBytes(), 'hex') !== accountWasmHash
   ) {
-    throw new Error('This contract does not run the expected SiteSpend smart account code.');
+    throw new Error('This contract does not run the expected Ààlà smart account code.');
   }
   return instance;
 }
@@ -263,7 +263,7 @@ export class StellarSession {
       (env.VITE_NETWORK_PASSPHRASE && env.VITE_NETWORK_PASSPHRASE !== networkPassphrase) ||
       (env.VITE_NATIVE_TOKEN_CONTRACT && env.VITE_NATIVE_TOKEN_CONTRACT !== nativeToken)
     ) {
-      throw new Error('SiteSpend supports native XLM on Stellar Testnet only.');
+      throw new Error('Ààlà supports native XLM on Stellar Testnet only.');
     }
     this.kit = new SmartAccountKit({
       rpcUrl,
@@ -272,7 +272,7 @@ export class StellarSession {
       webauthnVerifierAddress,
       ed25519VerifierAddress,
       deployerSecret: this.feePayer.secret(),
-      rpName: 'SiteSpend',
+      rpName: 'Ààlà',
       storage: new IndexedDBStorage(),
       indexerUrl: false,
     });
@@ -298,10 +298,10 @@ export class StellarSession {
 
   async createOwner() {
     if (!window.isSecureContext || !window.PublicKeyCredential) {
-      throw new Error('Open SiteSpend on HTTPS or localhost with a passkey enabled browser.');
+      throw new Error('Open Ààlà on HTTPS or localhost with a passkey enabled browser.');
     }
     await this.ensureFees();
-    const created = await this.kit.createWallet('SiteSpend', 'Job owner', {
+    const created = await this.kit.createWallet('Ààlà', 'Job owner', {
       autoSubmit: true,
       autoFund: true,
       nativeTokenContract: nativeToken,

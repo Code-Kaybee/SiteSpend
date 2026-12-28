@@ -436,12 +436,7 @@ export function Report({ w, job }: { w: Workspace; job: Job }) {
 
 export function WalkthroughLink() {
   return (
-    <a
-      className="text-link walkthrough"
-      href="./SiteSpend-demo.mp4"
-      target="_blank"
-      rel="noreferrer"
-    >
+    <a className="text-link walkthrough" href="./Aala-demo.mp4" target="_blank" rel="noreferrer">
       Watch the 55-second Testnet demo <ArrowUpRight size={16} />
     </a>
   );
@@ -449,10 +444,10 @@ export function WalkthroughLink() {
 
 export function Guide({ w }: { w: Workspace }) {
   return (
-    <Modal w={w} title="How SiteSpend works">
+    <Modal w={w} title="How Ààlà works">
       <p>
-        Give a worker permission to pay for supplies from your account. You keep your key and any
-        unused money.
+        <strong lang="yo">Ààlà</strong> means “limit” in Yorùbá. You decide how much a worker can
+        spend from your account and when their access ends. You keep your key and any unused money.
       </p>
       <WalkthroughLink />
       <section className="steps">
@@ -515,7 +510,7 @@ export function JobStatement({ w, job }: { w: Workspace; job: Job }) {
   return (
     <article className="statement">
       <div className="section-title">
-        <h2>SiteSpend / Job report</h2>
+        <h2>Ààlà / Job report</h2>
         <strong>{rule ? 'Stellar Testnet' : 'Demo mode • simulated'}</strong>
       </div>
       <h1>{job.name}</h1>

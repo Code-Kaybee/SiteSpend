@@ -1,12 +1,14 @@
-# SiteSpend
+# Ààlà
 
 **Give a crew member a temporary budget for a supply run. They can pay from the business account without borrowing the owner’s key or fronting the money.**
 
+The Yorùbá word [ààlà](https://www.yorubadeck.com/dictionary/%C3%A0%C3%A0l%C3%A0) means “limit” or “boundary.” The owner sets how much a worker can spend and when access ends.
+
 A pipe bursts at Yaba Heights in Lagos. Tunde needs fittings. The owner is across town. With a passkey, the owner can authorize Tunde to spend **up to 5 XLM for about an hour**. His first 3 XLM payment goes through. A second 3 XLM purchase would exceed the total, so the spending policy blocks it. When the job ends, the owner revokes access. There’s no unused cash advance to collect.
 
-[Try SiteSpend](https://code-kaybee.github.io/SiteSpend/) · [Watch the 55-second demo](https://code-kaybee.github.io/SiteSpend/SiteSpend-demo.mp4) · [Check receipts on Stellar](https://code-kaybee.github.io/SiteSpend/#proof) · [Inspect all five transactions](docs/TESTNET.md) · [Final job report](docs/run/job-report.pdf)
+[Try Ààlà](https://code-kaybee.github.io/SiteSpend/) · [Watch the 55-second demo](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4) · [Check receipts on Stellar](https://code-kaybee.github.io/SiteSpend/#proof) · [Inspect all five transactions](docs/TESTNET.md) · [Final job report](public/Aala-job-report.pdf)
 
-![SiteSpend's simulated Yaba Heights job with a remaining budget, worker controls and payment history](public/overview.png)
+![Ààlà’s simulated Yaba Heights job with a remaining budget, worker controls and payment history](public/overview.png)
 
 ## How to run
 
@@ -51,7 +53,7 @@ For a one-browser rehearsal choose **This tab** at setup. The owner passkey and 
 
 ## Who would use this first?
 
-The first customer we want to test with is a small Lagos contractor who sends a crew member to buy materials while the owner is off site. A cash advance leaves change to collect. Paying out of pocket leaves the worker waiting for reimbursement. SiteSpend gives the worker permission to spend up to a limit and lets the contractor see each settled transfer.
+The first customer we want to test with is a small Lagos contractor who sends a crew member to buy materials while the owner is off site. A cash advance leaves change to collect. Paying out of pocket leaves the worker waiting for reimbursement. Ààlà gives the worker permission to spend up to a limit and lets the contractor see each settled transfer.
 
 A [2017 study of Lagos construction projects](https://www.richtmann.org/journal/index.php/mjss/article/view/9958) ranked poor procurement third among the causes of delay it examined. That gives context for the problem. We still need to test whether the payment step is the bottleneck and whether suppliers would accept a Stellar payment.
 
@@ -59,14 +61,14 @@ For a first pilot, compare a recent supply run with a replay on Testnet. Record 
 
 ## Why Stellar
 
-[Stellar Hacks Full Orbit](https://www.risein.com/programs/stellar-hacks-full-orbit) highlights delegated authorization and the Smart Account Kit. SiteSpend uses these capabilities to give a person on an errand limited authority over one business account. The worker can complete a purchase while the owner is offline.
+[Stellar Hacks Full Orbit](https://www.risein.com/programs/stellar-hacks-full-orbit) highlights delegated authorization and the Smart Account Kit. Ààlà uses these capabilities to give a person on an errand limited authority over one business account. The worker can complete a purchase while the owner is offline.
 
 - **Owner control.** [Smart Account Kit](https://github.com/stellar/smart-account-kit) creates the account and submits owner-approved changes to its rules. A temporary fee account pays network fees.
 - **Cumulative limit.** The worker’s signer is scoped to the native XLM contract. An [OpenZeppelin spending policy](https://docs.openzeppelin.com/stellar-contracts/accounts/policies) counts transfers across the entire job window. A ledger cutoff ends access even if the owner leaves the app.
 - **Independent receipts.** The owner reads Stellar events and matches the rule, sender, recipient and amount against the native token transfer. The worker’s local purchase notes stay in the worker’s browser.
-- **A specific reason for failure.** SiteSpend checks the policy contract and error code in the simulation diagnostics. A timeout or generic authorization error cannot produce a verified budget denial.
+- **A specific reason for failure.** Ààlà checks the policy contract and error code in the simulation diagnostics. A timeout or generic authorization error cannot produce a verified budget denial.
 
-The React and TypeScript app talks directly to Stellar RPC. It uses the existing smart account and policy contracts. SiteSpend implements the job workflow, key handoff, payment checks, receipt matching and reporting in the client.
+The React and TypeScript app talks directly to Stellar RPC. It uses the existing smart account and policy contracts. Ààlà implements the job workflow, key handoff, payment checks, receipt matching and reporting in the client.
 
 | Source                                                            | Responsibility                                                                    |
 | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -84,7 +86,7 @@ npx playwright install chromium
 npm run verify:demo
 ```
 
-The tests check amount precision, expiry, revocation, report totals and the archived Testnet operations. The demo check runs the production build at desktop and mobile sizes with external traffic blocked. To reuse an installed Chromium binary, set `SITESPEND_CHROMIUM` to its executable path.
+The tests check amount precision, expiry, revocation, report totals and the archived Testnet operations. The demo check runs the production build at desktop and mobile sizes with external traffic blocked. To reuse an installed Chromium binary, set `AALA_CHROMIUM` to its executable path.
 
 For read-only live verification, `npm run verify:receipts` checks the five recorded transactions in Chromium. It requires the Testnet RPC server to still have those ledgers in its history.
 

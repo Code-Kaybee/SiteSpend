@@ -151,8 +151,8 @@ footer button,
 }
 .brand {
   gap: 8px;
-  letter-spacing: -1.15px;
-  font-size: 23px;
+  letter-spacing: -1px;
+  font-size: 27px;
   font-weight: 750;
 }
 nav {
@@ -570,10 +570,9 @@ dd {
 .activity-row {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(150px, 1.3fr) minmax(120px, 1fr) minmax(
-      90px,
-      0.72fr
-    ) 16px;
+  grid-template-columns:
+    minmax(0, 2fr) minmax(150px, 1.3fr) minmax(120px, 1fr) minmax(90px, 0.72fr)
+    16px;
   gap: 18px;
   text-align: left;
   align-items: center;
@@ -1009,7 +1008,7 @@ nav button {
     gap: 12px;
   }
   .brand {
-    font-size: 21px;
+    font-size: 24px;
     gap: 6px;
   }
   .brand img {
@@ -1357,7 +1356,7 @@ nav button {
     width: calc(100% - 24px);
   }
   .brand {
-    font-size: 19px;
+    font-size: 22px;
     gap: 4px;
   }
   .brand img {

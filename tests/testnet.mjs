@@ -60,7 +60,7 @@ async function snapshot(page, name) {
 }
 
 try {
-  browser = await chromium.launch({ executablePath: process.env.SITESPEND_CHROMIUM });
+  browser = await chromium.launch({ executablePath: process.env.AALA_CHROMIUM });
   const owner = await openPage(base + '#testnet', { width: 1366, height: 920 });
   const devtools = await owner.context().newCDPSession(owner);
   await devtools.send('WebAuthn.enable');

@@ -3,12 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
-const server = process.env.SITESPEND_LOCAL_APP
+const server = process.env.AALA_LOCAL_APP
   ? null
   : await preview({
       preview: { host: 'localhost', port: 4179, strictPort: true, open: false },
     });
-const base = process.env.SITESPEND_LOCAL_APP || server.resolvedUrls.local[0];
+const base = process.env.AALA_LOCAL_APP || server.resolvedUrls.local[0];
 let browser;
 
 async function exerciseDemo(width, height, mobile) {
@@ -49,6 +49,11 @@ async function exerciseDemo(width, height, mobile) {
 
   await page.goto(base);
   await remaining(375);
+  assert.match(await page.title(), /^Ààlà/);
+  assert.equal(await page.locator('.brand [lang=yo]').innerText(), 'Ààlà');
+  await press('How it works', page);
+  await dialog.getByText(/means “limit” in Yorùbá/).waitFor();
+  await press('Close');
   await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode())));
   assert.equal(await page.locator('main .budget .crane').count(), 1);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -69,7 +74,9 @@ async function exerciseDemo(width, height, mobile) {
   await press('Job report');
   const pending = page.waitForEvent('download');
   await press('Download report (.json)');
-  const report = JSON.parse(await readFile(await (await pending).path(), 'utf8'));
+  const download = await pending;
+  assert.match(download.suggestedFilename(), /^aala-demo-\d+\.json$/);
+  const report = JSON.parse(await readFile(await download.path(), 'utf8'));
   assert.match(report.network, /Simulation/);
   assert.equal(report.status, 'Revoked');
   assert.deepEqual([report.capXLM, report.spentXLM, report.unusedXLM], [500, 200, 300]);
@@ -82,6 +89,7 @@ async function exerciseDemo(width, height, mobile) {
     ],
   );
   await page.emulateMedia({ media: 'print' });
+  await page.locator('.statement').getByText('Ààlà / Job report').waitFor();
   await page.locator('.statement').getByText('Demo mode • simulated').waitFor();
   assert.ok((await page.pdf()).length > 1000);
   await page.emulateMedia({ media: 'screen' });
@@ -95,6 +103,7 @@ async function exerciseDemo(width, height, mobile) {
   await press('Testnet proof', page);
   assert.equal(await dialog.locator('.proof-list').getByRole('link').count(), 5);
   const video = await dialog.getByRole('link', { name: /55-second/ }).getAttribute('href');
+  assert.equal(video, './Aala-demo.mp4');
   const media = await page.request.get(new URL(video, base).href, {
     headers: { Range: 'bytes=0-63' },
   });
@@ -125,7 +134,7 @@ async function exerciseDemo(width, height, mobile) {
 
 try {
   browser = await chromium.launch({
-    executablePath: process.env.SITESPEND_CHROMIUM,
+    executablePath: process.env.AALA_CHROMIUM,
   });
   await exerciseDemo(1440, 935, false);
   await exerciseDemo(390, 844, true);

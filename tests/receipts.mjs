@@ -4,13 +4,13 @@ import { chromium } from 'playwright';
 import { preview } from 'vite';
 import ledgers from '../docs/run/confirmed.json' with { type: 'json' };
 
-const server = process.env.SITESPEND_LOCAL_APP
+const server = process.env.AALA_LOCAL_APP
   ? null
   : await preview({ preview: { host: 'localhost', port: 4180, open: false } });
-const base = process.env.SITESPEND_LOCAL_APP || server.resolvedUrls.local[0];
+const base = process.env.AALA_LOCAL_APP || server.resolvedUrls.local[0];
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: process.env.SITESPEND_CHROMIUM });
+  browser = await chromium.launch({ executablePath: process.env.AALA_CHROMIUM });
   const page = await browser.newPage();
   const errors = [];
   const requested = new Set();

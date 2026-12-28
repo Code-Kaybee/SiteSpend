@@ -1,17 +1,17 @@
-# SiteSpend demo guide
+# Ààlà demo guide
 
 ## Ten seconds
 
-“Give a crew member a budget for a supply run. They can pay from the business account, and you can stop access anytime.”
+“Ààlà means ‘limit’ in Yorùbá. Set how much a worker can spend from your business account and when access ends.”
 
 ## Narrate the 55-second Testnet video
 
-The [walkthrough](../public/SiteSpend-demo.mp4) uses screens captured during one live run on 27 December 2026. It is silent so you can present over it. The script below follows the screen changes.
+The [walkthrough](../public/Aala-demo.mp4) uses screens captured during one live run on 27 December 2026. It is silent so you can present over it. The script below follows the screen changes.
 
 | Time   | Screen           | Narration                                                                                                          |
 | ------ | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
 | 0–5s   | Yaba Heights     | “A pipe bursts in Lagos. Tunde needs fittings. His boss is across town.”                                           |
-| 5–11s  | Owner approval   | “With SiteSpend, she uses a passkey to give him five XLM of spending power for an hour.”                           |
+| 5–11s  | Owner approval   | “With Ààlà, she uses a passkey to give him five XLM of spending power for an hour.”                                |
 | 11–17s | Worker’s browser | “Tunde has his own key. The money stays in the business account until he buys something.”                          |
 | 17–22s | Purchase         | “At the counter, he enters the supplier’s address and signs for three XLM.”                                        |
 | 22–27s | Payment receipt  | “Stellar settles that payment. Two remain. Now watch the same amount again.”                                       |
@@ -43,7 +43,7 @@ For a live run, use a funded owner smart account with a passkey. Use a separate 
 1. Prepare the owner and worker sessions using the [two-session walkthrough](../README.md#run-a-fresh-two-session-demo). For a short live stage slot, authorize the **5 XLM** job in advance.
 2. Pay **3 XLM** as the worker. Keep the receipt visible, then ask, “Can he spend the same amount again?”
 3. Use **Try over limit**. Point to the diagnostic and the unchanged **2 XLM**. An outage or generic error cannot establish that the policy blocked the request.
-4. Refresh the owner view and revoke access. Refresh the worker view and show the missing payment controls. Finish with the [report](run/job-report.pdf) from the video or the new session’s downloaded report.
+4. Refresh the owner view and revoke access. Refresh the worker view and show the missing payment controls. Finish with the [report](../public/Aala-job-report.pdf) from the video or the new session’s downloaded report.
 
 ## Questions judges may ask
 

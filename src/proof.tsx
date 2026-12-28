@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, ExternalLink, LoaderCircle, ShieldCheck } from 'lucide-react';
-import report from '../docs/run/job-report.pdf?url';
 import confirmed from '../docs/run/confirmed.json';
 import owner from '../docs/run/owner.json';
 import worker from '../docs/run/worker.json';
@@ -110,7 +109,7 @@ export function Proof({ w }: { w: Workspace }) {
         </p>
       )}
       <WalkthroughLink />
-      <a href={report} target="_blank" className="text-link" rel="noreferrer">
+      <a href="./Aala-job-report.pdf" target="_blank" className="text-link" rel="noreferrer">
         Open the final job report (PDF) <ArrowUpRight size={16} />
       </a>
     </Modal>

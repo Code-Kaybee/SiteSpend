@@ -43,7 +43,7 @@ function Invite({ owner }: { owner: string }) {
             Keep that tab open. Paste its public key below, approve the job, then choose Find job in
             the worker tab.
           </p>
-          <p>For a separate phone, open SiteSpend at an HTTPS address both devices can reach.</p>
+          <p>For a separate phone, open Ààlà at an HTTPS address both devices can reach.</p>
           <Address value={url} full />
         </div>
       </div>

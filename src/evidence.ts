@@ -49,7 +49,7 @@ function matchPayments(events: Event[], owner: string, ruleId: number): Payment[
 
   const payments: Payment[] = [];
   for (const [hash, group] of transactions) {
-    // SiteSpend sends a single direct transfer. A policy authorization alone
+    // Ààlà sends a single direct transfer. A policy authorization alone
     // does not prove settlement. Omit ambiguous multi-payment transactions.
     if (group.length !== 2) continue;
     const policy = group.find((e) => e.contractId?.contractId() === spendingPolicy);

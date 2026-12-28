@@ -1,4 +1,4 @@
-# SiteSpend on Stellar Testnet
+# Ààlà on Stellar Testnet
 
 ## Video demonstration · 27 December 2026, 10:05 UTC
 
@@ -21,6 +21,8 @@ Stellar RPC `getTransaction` returned `SUCCESS` for all five transactions. The [
 The [worker report](run/worker.json) contains the [blocked attempt](run/blocked.png) and the diagnostic event from signed simulation at ledger **6,468,458**. Decoding `denial.diagnosticXdr` identifies the spending policy contract and error **3221**. The client stopped before submission.
 
 The worker exported the report while access was still active. The [owner report](run/owner.json) records the subsequent revocation. Both reports identify the same worker by public key and show the same successful 3 XLM payment. The labels “Tunde Adeyemi” and “Field worker” are local to each session. The [printable job report](run/job-report.pdf) provides a copy for the job file.
+
+The archived reports retain the original project name, SiteSpend.
 
 ### Earlier rehearsal · 27 December 2026, 09:57 UTC
 

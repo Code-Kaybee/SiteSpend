@@ -29,7 +29,7 @@ function Header({ w }: { w: Workspace }) {
       <div className="wrap top">
         <button className="brand" onClick={() => w.navigate('overview')}>
           <img alt="" width="34" height="34" src="./mark.svg" />
-          SiteSpend
+          <span lang="yo">Ààlà</span>
         </button>
         <nav aria-label="Workspace">
           <button

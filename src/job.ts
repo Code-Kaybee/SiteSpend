@@ -204,7 +204,7 @@ export function downloadReport(job: Job, owner: string, now: number) {
   );
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'sitespend-' + (rule ? 'testnet-' + rule.id : 'demo') + '-' + now + '.json';
+  link.download = 'aala-' + (rule ? 'testnet-' + rule.id : 'demo') + '-' + now + '.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
