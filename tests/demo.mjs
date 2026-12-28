@@ -50,7 +50,9 @@ async function exerciseDemo(width, height, mobile) {
   await page.goto(base);
   await remaining(375);
   assert.match(await page.title(), /^Ààlà/);
-  assert.equal(await page.locator('.brand [lang=yo]').innerText(), 'Ààlà');
+  const brand = page.getByRole('button', { name: 'Ààlà', exact: true });
+  const logo = brand.getByRole('img', { name: 'Ààlà', exact: true });
+  assert.equal(await logo.getAttribute('lang'), 'yo');
   await press('How it works', page);
   await dialog.getByText(/means “limit” in Yorùbá/).waitFor();
   await press('Close');

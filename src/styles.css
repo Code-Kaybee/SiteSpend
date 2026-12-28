@@ -149,11 +149,8 @@ footer button,
   justify-content: space-between;
   gap: 20px;
 }
-.brand {
-  gap: 8px;
-  letter-spacing: -1px;
-  font-size: 27px;
-  font-weight: 750;
+.brand img {
+  height: auto;
 }
 nav {
   align-self: stretch;
@@ -1007,12 +1004,8 @@ nav button {
   .tools {
     gap: 12px;
   }
-  .brand {
-    font-size: 24px;
-    gap: 6px;
-  }
   .brand img {
-    width: 30px;
+    width: 90px;
   }
   nav {
     gap: 18px;
@@ -1355,12 +1348,8 @@ nav button {
   .wrap {
     width: calc(100% - 24px);
   }
-  .brand {
-    font-size: 22px;
-    gap: 4px;
-  }
   .brand img {
-    width: 25px;
+    width: 78px;
   }
   nav {
     gap: 8px;

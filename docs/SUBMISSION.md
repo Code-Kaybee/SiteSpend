@@ -2,6 +2,8 @@
 
 [Try the demo](https://code-kaybee.github.io/SiteSpend/) · [Watch the video](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) · [View the source](https://github.com/Code-Kaybee/SiteSpend)
 
+[Square logo for upload (1024 × 1024 PNG)](https://code-kaybee.github.io/SiteSpend/brand/aala-profile.png) · [Transparent logo for light backgrounds](../public/brand/aala-logo.png) · [Transparent logo for dark backgrounds](../public/brand/aala-logo-white.png)
+
 ## One line
 
 Give a field worker a temporary spending limit on a business account, with every purchase checked by Stellar.
