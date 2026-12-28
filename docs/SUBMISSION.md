@@ -1,12 +1,14 @@
 # SiteSpend
 
+[Try the demo](https://code-kaybee.github.io/SiteSpend/) · [Watch the video](https://code-kaybee.github.io/SiteSpend/SiteSpend-demo.mp4) · [View the source](https://github.com/Code-Kaybee/SiteSpend)
+
 ## One line
 
 Give a field worker a temporary spending limit on a business account, with every purchase checked by Stellar.
 
 ## What we built
 
-A pipe bursts at a Lagos construction site. The plumber needs fittings and the owner is across town. Who fronts the money? Who gets the change back?
+A pipe bursts at a Lagos construction site. The plumber needs fittings and the owner is across town. With a cash advance, the contractor has to reconcile the change. If the plumber pays out of pocket, he has to wait for reimbursement.
 
 SiteSpend lets the owner approve a worker’s public key, a budget and an expiry with a passkey. The worker signs purchases independently. The business pays the recipient directly. The owner can end access early, reconcile the transfers and download a job report. Unused funds stay in the business account.
 
@@ -16,10 +18,12 @@ We used Stellar’s delegated authorization for a human supply run. Smart Accoun
 
 ## What to watch
 
-In the [55-second video](../public/SiteSpend-demo.mp4), the same 3 XLM purchase gets two different answers. With a 5 XLM budget, the first transfer settles. The second would bring total spending to 6 XLM. The policy rejects the signed simulation with error 3221, and the client submits nothing. The owner then revokes access with 2 XLM unused.
+The same 3 XLM purchase gets two different answers. With a [5 XLM budget](https://stellar.expert/explorer/testnet/tx/21825bc77582d203cbb396ec3a6c2946ef1d467fa6ae8711802d1282d138fa5d), the [first transfer settles](https://stellar.expert/explorer/testnet/tx/bb8ea08eac266c4d310ef789e8b99c07719af601df0ab90ecda5859c05b51ca0). The second would bring total spending to 6 XLM. The policy rejects the signed simulation with error 3221, and the client submits nothing. The owner then [revokes access](https://stellar.expert/explorer/testnet/tx/b0d4ac0415dce23c26801f5c9860e0de0ab1b3af2fe2c5b009b567c8fb19243d) with 2 XLM unused.
 
-Open **Testnet proof** to inspect the five confirmed transactions without connecting a wallet. The [evidence](TESTNET.md) includes the public envelopes, the simulation diagnostic and both session reports.
+Open [Testnet proof](https://code-kaybee.github.io/SiteSpend/#proof) to watch the 55-second walkthrough, inspect all five confirmed transactions and read the final job report without connecting a wallet. The Testnet smart account is `CAMJXNU73OXHZH2ECFUCX5UBHNUAPXRRPUUIRXILOZIZA3GCKNW4YRMZ`.
 
 ## What we tested and what comes next
 
-We exercised the Testnet flow in separate Chromium sessions with a virtual owner authenticator and a temporary worker signer. The supplier and job are examples. The worker can pay any recipient within the cap. Our next field test is to ask contractors and suppliers which payment asset they would accept and when a restricted supplier list or delivery receipt would be necessary.
+We exercised the Testnet flow in separate Chromium sessions with a virtual owner authenticator and a temporary worker signer. The supplier and job are examples. The worker can pay any recipient within the cap. The app also offers a separate local simulation.
+
+Our first target is a small contractor with crews buying materials across multiple sites. We plan to replay a recent supply run with a contractor and supplier, measure time to payment, worker out-of-pocket costs and unreconciled change, and check which payment asset the supplier would accept.

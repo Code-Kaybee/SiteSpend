@@ -3,10 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
-const server = await preview({
-  preview: { host: 'localhost', port: 4179, strictPort: true, open: false },
-});
-const base = server.resolvedUrls.local[0];
+const server = process.env.SITESPEND_LOCAL_APP
+  ? null
+  : await preview({
+      preview: { host: 'localhost', port: 4179, strictPort: true, open: false },
+    });
+const base = process.env.SITESPEND_LOCAL_APP || server.resolvedUrls.local[0];
 let browser;
 
 async function exerciseDemo(width, height, mobile) {
@@ -47,6 +49,8 @@ async function exerciseDemo(width, height, mobile) {
 
   await page.goto(base);
   await remaining(375);
+  await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode())));
+  assert.equal(await page.locator('main .budget .crane').count(), 1);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await press('Make payment', page);
   assert.equal(await dialog.getByLabel('Amount in XLM').inputValue(), '75');
@@ -96,6 +100,9 @@ async function exerciseDemo(width, height, mobile) {
   });
   assert.match(media.headers()['content-type'], /^video\/mp4/);
   assert.equal((await media.body()).toString('ascii', 4, 8), 'ftyp');
+  const pdf = await dialog.getByRole('link', { name: /final job report/ }).getAttribute('href');
+  const file = await page.request.get(new URL(pdf, base).href);
+  assert.equal((await file.body()).toString('ascii', 0, 5), '%PDF-');
   await dialog.getByText(/error 3221/).waitFor();
   checkingProof = true;
   await press('Check receipts on Stellar');
@@ -124,5 +131,5 @@ try {
   await exerciseDemo(390, 844, true);
 } finally {
   await browser?.close();
-  await server.close();
+  await server?.close();
 }

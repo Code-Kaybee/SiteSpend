@@ -4,11 +4,11 @@
 
 A pipe bursts at Yaba Heights in Lagos. Tunde needs fittings. The owner is across town. With a passkey, the owner can authorize Tunde to spend **up to 5 XLM for about an hour**. His first 3 XLM payment goes through. A second 3 XLM purchase would exceed the total, so the spending policy blocks it. When the job ends, the owner revokes access. There’s no unused cash advance to collect.
 
-[Watch the 55-second Testnet demo](public/SiteSpend-demo.mp4) · [Inspect all five transactions](docs/TESTNET.md) · [Open the final job report](docs/run/job-report.pdf) · [Pitch and rehearsal guide](docs/PITCH.md)
+[Try SiteSpend](https://code-kaybee.github.io/SiteSpend/) · [Watch the 55-second demo](https://code-kaybee.github.io/SiteSpend/SiteSpend-demo.mp4) · [Check receipts on Stellar](https://code-kaybee.github.io/SiteSpend/#proof) · [Inspect all five transactions](docs/TESTNET.md) · [Final job report](docs/run/job-report.pdf)
 
-![SiteSpend's simulated Yaba Heights job with a remaining budget, worker controls and payment history](docs/overview.png)
+![SiteSpend's simulated Yaba Heights job with a remaining budget, worker controls and payment history](public/overview.png)
 
-## Try it locally
+## How to run
 
 Use Node.js 22.12 or later and npm. The app includes public Testnet settings and needs no API keys.
 
@@ -49,6 +49,14 @@ RPC history can expire. If a record becomes unavailable, the proof view checks t
 
 For a one-browser rehearsal choose **This tab** at setup. The owner passkey and temporary worker signer still have separate roles.
 
+## Who would use this first?
+
+The first customer we want to test with is a small Lagos contractor who sends a crew member to buy materials while the owner is off site. A cash advance leaves change to collect. Paying out of pocket leaves the worker waiting for reimbursement. SiteSpend gives the worker permission to spend up to a limit and lets the contractor see each settled transfer.
+
+A [2017 study of Lagos construction projects](https://www.richtmann.org/journal/index.php/mjss/article/view/9958) ranked poor procurement third among the causes of delay it examined. That gives context for the problem. We still need to test whether the payment step is the bottleneck and whether suppliers would accept a Stellar payment.
+
+For a first pilot, compare a recent supply run with a replay on Testnet. Record the time from request to payment, the amount the worker advanced and any change left to reconcile. Ask the supplier which asset they would actually accept and the contractor which purchases require a receipt or an approved vendor.
+
 ## Why Stellar
 
 [Stellar Hacks Full Orbit](https://www.risein.com/programs/stellar-hacks-full-orbit) highlights delegated authorization and the Smart Account Kit. SiteSpend uses these capabilities to give a person on an errand limited authority over one business account. The worker can complete a purchase while the owner is offline.
@@ -81,6 +89,10 @@ The tests check amount precision, expiry, revocation, report totals and the arch
 For read-only live verification, `npm run verify:receipts` checks the five recorded transactions in Chromium. It requires the Testnet RPC server to still have those ledgers in its history.
 
 The optional `npm run verify:testnet` creates temporary accounts, publicly submits five transactions using free Testnet XLM, checks that the over-limit action submits nothing, and saves fresh screenshots and receipts under `artifacts/testnet/`. It leaves the recorded video fixtures intact. Use [the environment example](.env.example) only to override public Testnet settings. Never put private keys in Vite variables.
+
+## Static hosting
+
+Run `npm run build` and serve the contents of `dist/` over HTTPS. Assets resolve relative to the app, including when it lives in a project subdirectory. Open `#proof` for a wallet-free receipt check or `#testnet` to set up a fresh job. The proof view also includes the video and the owner's final PDF.
 
 ## Prototype boundaries
 

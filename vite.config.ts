@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // The same release can be served at the domain root or a project subdirectory.
+  base: './',
   build: {
     rolldownOptions: {
       // The UI is client-only. Lucide marks its React exports for RSC bundlers.

@@ -28,7 +28,7 @@ function Header({ w }: { w: Workspace }) {
     <header>
       <div className="wrap top">
         <button className="brand" onClick={() => w.navigate('overview')}>
-          <img alt="" width="34" height="34" src="/mark.svg" />
+          <img alt="" width="34" height="34" src="./mark.svg" />
           SiteSpend
         </button>
         <nav aria-label="Workspace">
@@ -78,7 +78,7 @@ function Budget({ job, w }: { job: Job; w: Workspace }) {
   const canSign = !job.rule || job.rule.canSign;
   return (
     <article className="budget">
-      <img className="crane" alt="" src="/site.svg" />
+      <img className="crane" alt="" src="./site.svg" />
       <div className="budget-content">
         <div className="caption">
           <Wallet size={18} />
@@ -152,7 +152,7 @@ function Worker({ job, w }: { job: Job; w: Workspace }) {
       </div>
       <div className="who">
         {!job.rule && job.workerName === 'Tunde Adeyemi' ? (
-          <img src="/tunde.svg" alt="" width="46" height="46" />
+          <img src="./tunde.svg" alt="" width="46" height="46" />
         ) : (
           <div className="symbol">
             <HardHat size={24} />

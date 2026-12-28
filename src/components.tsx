@@ -438,7 +438,7 @@ export function WalkthroughLink() {
   return (
     <a
       className="text-link walkthrough"
-      href="/SiteSpend-demo.mp4"
+      href="./SiteSpend-demo.mp4"
       target="_blank"
       rel="noreferrer"
     >
