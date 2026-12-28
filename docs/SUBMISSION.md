@@ -1,6 +1,6 @@
 # Ààlà
 
-[Try the demo](https://code-kaybee.github.io/SiteSpend/) · [Watch the video](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4) · [View the source](https://github.com/Code-Kaybee/SiteSpend)
+[Try the demo](https://code-kaybee.github.io/SiteSpend/) · [Watch the video](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) · [View the source](https://github.com/Code-Kaybee/SiteSpend)
 
 ## One line
 

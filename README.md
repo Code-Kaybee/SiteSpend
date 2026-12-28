@@ -6,7 +6,7 @@ The Yorùbá word [ààlà](https://www.yorubadeck.com/dictionary/%C3%A0%C3%A0l%
 
 A pipe bursts at Yaba Heights in Lagos. Tunde needs fittings. The owner is across town. With a passkey, the owner can authorize Tunde to spend **up to 5 XLM for about an hour**. His first 3 XLM payment goes through. A second 3 XLM purchase would exceed the total, so the spending policy blocks it. When the job ends, the owner revokes access. There’s no unused cash advance to collect.
 
-[Try Ààlà](https://code-kaybee.github.io/SiteSpend/) · [Watch the 55-second demo](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4) · [Check receipts on Stellar](https://code-kaybee.github.io/SiteSpend/#proof) · [Inspect all five transactions](docs/TESTNET.md) · [Final job report](public/Aala-job-report.pdf)
+[Try Ààlà](https://code-kaybee.github.io/SiteSpend/) · [Watch the 55-second demo](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) · [Check receipts on Stellar](https://code-kaybee.github.io/SiteSpend/#proof) · [Inspect all five transactions](docs/TESTNET.md) · [Final job report](public/Aala-job-report.pdf)
 
 ![Ààlà’s simulated Yaba Heights job with a remaining budget, worker controls and payment history](public/overview.png)
 

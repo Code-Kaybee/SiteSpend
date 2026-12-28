@@ -103,7 +103,7 @@ async function exerciseDemo(width, height, mobile) {
   await press('Testnet proof', page);
   assert.equal(await dialog.locator('.proof-list').getByRole('link').count(), 5);
   const video = await dialog.getByRole('link', { name: /55-second/ }).getAttribute('href');
-  assert.equal(video, './Aala-demo.mp4');
+  assert.equal(video, './Aala-demo.mp4?v=2');
   const media = await page.request.get(new URL(video, base).href, {
     headers: { Range: 'bytes=0-63' },
   });

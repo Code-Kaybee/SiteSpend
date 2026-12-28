@@ -436,7 +436,12 @@ export function Report({ w, job }: { w: Workspace; job: Job }) {
 
 export function WalkthroughLink() {
   return (
-    <a className="text-link walkthrough" href="./Aala-demo.mp4" target="_blank" rel="noreferrer">
+    <a
+      className="text-link walkthrough"
+      href="./Aala-demo.mp4?v=2"
+      target="_blank"
+      rel="noreferrer"
+    >
       Watch the 55-second Testnet demo <ArrowUpRight size={16} />
     </a>
   );

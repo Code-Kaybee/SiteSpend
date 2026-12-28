@@ -4,22 +4,22 @@
 
 “Ààlà means ‘limit’ in Yorùbá. Set how much a worker can spend from your business account and when access ends.”
 
-## Narrate the 55-second Testnet video
+## 55-second Testnet video
 
-The [walkthrough](../public/Aala-demo.mp4) uses screens captured during one live run on 27 December 2026. It is silent so you can present over it. The script below follows the screen changes.
+The [walkthrough](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) pairs a generated English voiceover with screens captured during one live run on 27 December 2026. Mute the video if you prefer to present live.
 
-| Time   | Screen           | Narration                                                                                                          |
-| ------ | ---------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 0–5s   | Yaba Heights     | “A pipe bursts in Lagos. Tunde needs fittings. His boss is across town.”                                           |
-| 5–11s  | Owner approval   | “With Ààlà, she uses a passkey to give him five XLM of spending power for an hour.”                                |
-| 11–17s | Worker’s browser | “Tunde has his own key. The money stays in the business account until he buys something.”                          |
-| 17–22s | Purchase         | “At the counter, he enters the supplier’s address and signs for three XLM.”                                        |
-| 22–27s | Payment receipt  | “Stellar settles that payment. Two remain. Now watch the same amount again.”                                       |
-| 27–34s | Rejection        | “Three plus three would exceed five. The Soroban policy blocks the signed simulation. No second payment goes out.” |
-| 34–39s | Owner view       | “His boss sees one settled transfer, straight from Stellar.”                                                       |
-| 39–44s | Revocation       | “The repair finishes early. She revokes his access with her passkey.”                                              |
-| 44–49s | Worker view      | “The payment button disappears. There’s no cash advance to chase down.”                                            |
-| 49–55s | Testnet proof    | “Open Testnet proof to check all five transactions yourself. No wallet required.”                                  |
+| Time   | Screen           | Narration                                                                                               |
+| ------ | ---------------- | ------------------------------------------------------------------------------------------------------- |
+| 0–5s   | Yaba Heights     | “A pipe bursts in Lagos. Tunde needs fittings, but his boss is across town.”                            |
+| 5–11s  | Owner approval   | “With Ààlà, she uses her passkey to set a limit of five XLM for one hour.”                              |
+| 11–17s | Worker’s browser | “Tunde gets his own key. The money stays in the business account until he pays.”                        |
+| 17–22s | Purchase         | “At the counter, he signs a payment for three XLM.”                                                     |
+| 22–27s | Payment receipt  | “Stellar confirms it. Two left. What if he tries another three?”                                        |
+| 27–34s | Rejection        | “Blocked. That would bring the total to six. The spending policy stops it before any more money moves.” |
+| 34–39s | Owner view       | “His boss sees just one payment, confirmed on Stellar Testnet.”                                         |
+| 39–44s | Revocation       | “The repair finishes early, so she revokes his access with her passkey.”                                |
+| 44–49s | Worker view      | “The payment button disappears. There’s no unused cash to collect.”                                     |
+| 49–55s | Testnet proof    | “Open Testnet proof to check all five transactions yourself. No wallet required.”                       |
 
 ## One-minute interactive fallback
 
