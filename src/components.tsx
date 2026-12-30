@@ -57,6 +57,22 @@ export function Address({ value, full = false }: { value: string; full?: boolean
   );
 }
 
+export function Supplier({ job }: { job: Job }) {
+  if (!job.supplier) return 'Any recipient';
+  return job.rule ? <Address value={job.supplier} /> : job.supplier;
+}
+
+export function SupplierRow({ job }: { job: Job }) {
+  return (
+    <div>
+      <dt>{job.supplier ? 'Approved supplier' : 'Recipients'}</dt>
+      <dd>
+        <Supplier job={job} />
+      </dd>
+    </div>
+  );
+}
+
 export function Tx({ hash }: { hash: string }) {
   return (
     <a className="text-link" href={explorer(hash)} target="_blank" rel="noreferrer">
@@ -159,6 +175,15 @@ function stamp(date: number, now: number) {
   );
 }
 
+function supplierDenied(event: Entry) {
+  return event.blockReason === 'supplier' || event.denial?.code === 4101;
+}
+
+function blockLabel(event: Entry) {
+  if (event.kind !== 'blocked') return '';
+  return supplierDenied(event) ? 'Supplier not approved' : 'Over budget';
+}
+
 export function Activity({ w, job }: { w: Workspace; job: Job }) {
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
@@ -169,7 +194,7 @@ export function Activity({ w, job }: { w: Workspace; job: Job }) {
           (filter === 'all' ||
             e.kind === filter ||
             (filter === 'access' && !['payment', 'blocked'].includes(e.kind))) &&
-          [e.title, e.detail, e.recipient, e.hash]
+          [e.title, e.detail, e.recipient, e.hash, blockLabel(e)]
             .join(' ')
             .toLowerCase()
             .includes(query.trim().toLowerCase()),
@@ -239,7 +264,7 @@ export function Activity({ w, job }: { w: Workspace; job: Job }) {
                   </span>
                   <span>
                     <strong>{e.title}</strong>
-                    <small>{e.detail}</small>
+                    <small>{blockLabel(e) || e.detail}</small>
                   </span>
                 </span>
                 <time dateTime={new Date(e.time).toISOString()}>{stamp(e.time, w.now)}</time>
@@ -271,10 +296,15 @@ export function Receipt({ w, job, event }: { w: Workspace; job: Job; event: Entr
   const live = !!job.rule;
   const type = info[event.kind];
   const Icon = blocked ? ShieldBan : event.kind === 'payment' ? Check : type.icon;
+  const reason = supplierDenied(event)
+    ? 'The owner approved a different supplier for this job.'
+    : 'This payment would exceed the job budget.';
   return (
     <Modal
       w={w}
-      title={blocked ? 'Over budget' : event.kind === 'payment' ? 'Payment receipt' : event.title}
+      title={
+        blocked ? blockLabel(event) : event.kind === 'payment' ? 'Payment receipt' : event.title
+      }
     >
       <div className={'outcome ' + type.color}>
         <Icon size={25} />
@@ -283,9 +313,9 @@ export function Receipt({ w, job, event }: { w: Workspace; job: Job; event: Entr
       </div>
       <p>
         {blocked
-          ? live
-            ? 'This payment would exceed the job budget. Stellar returned error 3221 during signed simulation. No payment was submitted.'
-            : 'The purchase exceeds the remaining demo budget. No funds moved.'
+          ? event.denial
+            ? `${reason} Stellar returned error ${event.denial.code} during signed simulation. No payment was submitted.`
+            : `${reason} No funds moved.`
           : event.kind === 'revoke'
             ? 'The worker can no longer spend from this job. Unused funds stay in the owner’s account.'
             : event.kind === 'payment'
@@ -315,6 +345,7 @@ export function Receipt({ w, job, event }: { w: Workspace; job: Job; event: Entr
             <dd>{live ? <Address value={event.recipient} /> : event.recipient}</dd>
           </div>
         )}
+        {(supplierDenied(event) || event.kind === 'grant') && <SupplierRow job={job} />}
         {event.recipient && (
           <div>
             <dt>Purpose</dt>
@@ -361,6 +392,7 @@ export function Report({ w, job }: { w: Workspace; job: Job }) {
           <dt>Worker</dt>
           <dd>{job.workerName}</dd>
         </div>
+        <SupplierRow job={job} />
         <div>
           <dt>Access</dt>
           <dd>{status(job, w.now)}</dd>
@@ -442,7 +474,7 @@ export function WalkthroughLink() {
       target="_blank"
       rel="noreferrer"
     >
-      Watch the 55-second Testnet demo <ArrowUpRight size={16} />
+      Watch the 55-second spending cap demo <ArrowUpRight size={16} />
     </a>
   );
 }
@@ -451,8 +483,8 @@ export function Guide({ w }: { w: Workspace }) {
   return (
     <Modal w={w} title="How Ààlà works">
       <p>
-        <strong lang="yo">Ààlà</strong> means “limit” in Yorùbá. You decide how much a worker can
-        spend from your account and when their access ends. You keep your key and any unused money.
+        <strong lang="yo">Ààlà</strong> means “limit” in Yorùbá. You choose who a worker can pay,
+        how much they can spend and when access ends. You keep your key and any unused money.
       </p>
       <WalkthroughLink />
       <section className="steps">
@@ -461,8 +493,8 @@ export function Guide({ w }: { w: Workspace }) {
           <div>
             <h3>Set a job limit</h3>
             <p>
-              The owner approves a worker’s public key, a total XLM budget and an expiry with a
-              passkey.
+              The owner uses a passkey to approve a worker, one supplier address, a total XLM budget
+              and an expiry.
             </p>
           </div>
         </div>
@@ -471,8 +503,8 @@ export function Guide({ w }: { w: Workspace }) {
           <div>
             <h3>Pay from the job</h3>
             <p>
-              The worker signs each purchase. They can pay any recipient. The budget caps total
-              spending across all purchases.
+              The worker signs each purchase. On Testnet the smart account checks the supplier
+              address and counts every payment toward one limit.
             </p>
           </div>
         </div>
@@ -490,8 +522,8 @@ export function Guide({ w }: { w: Workspace }) {
       {w.mode === 'demo' ? (
         <>
           <p className="notice">
-            Try a payment, check the limit, then revoke access. Demo mode simulates this flow
-            locally.
+            Try another supplier, pay the approved one, then try going over the limit. Demo mode
+            simulates these checks locally.
           </p>
           <button className="btn wide" onClick={() => w.open('proof')}>
             <ShieldCheck />
@@ -546,10 +578,24 @@ export function JobStatement({ w, job }: { w: Workspace; job: Job }) {
           <p>
             Worker <code>{rule.worker}</code>
           </p>
+          {rule.supplierPolicy && (
+            <p>
+              Supplier policy <code>{rule.supplierPolicy}</code>
+            </p>
+          )}
         </>
       ) : (
         <p>Scheduled expiry {new Date(job.expiresAt).toLocaleString()}</p>
       )}
+      <p>
+        {job.supplier ? (
+          <>
+            Approved supplier <code>{job.supplier}</code>
+          </>
+        ) : (
+          'Any recipient is allowed.'
+        )}
+      </p>
       <h3>Activity</h3>
       {partialReceipts(job) && (
         <strong>Partial receipts. Totals use the last recorded policy state.</strong>
@@ -565,6 +611,13 @@ export function JobStatement({ w, job }: { w: Workspace; job: Job }) {
           <p>
             {new Date(event.time).toLocaleString()} · {event.detail}
           </p>
+          {event.kind === 'blocked' && (
+            <p>
+              {blockLabel(event)}
+              {event.denial &&
+                ` · Simulation error ${event.denial.code} at ledger ${event.denial.ledger}`}
+            </p>
+          )}
           {rule && event.recipient && (
             <p>
               Recipient <code>{event.recipient}</code>

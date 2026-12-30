@@ -24,7 +24,7 @@ export async function checkReceipt(hash: string, ledger: number): Promise<Receip
   if (!result || result.status === 'NOT_FOUND') {
     // An archived envelope only establishes the transaction contents.
     // Only a live RPC response can confirm success and ledger inclusion here.
-    const { default: envelopes } = await import('../docs/run/envelopes.json');
+    const { default: envelopes } = await import('../docs/supplier-run/envelopes.json');
     const saved = (envelopes as Record<string, string>)[hash];
     if (!saved) return 'unavailable';
     return matchesEnvelope(saved, hash) ? 'archived' : 'mismatch';

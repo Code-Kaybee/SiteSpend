@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { xdr } from '@stellar/stellar-sdk';
-import { limitDiagnostic } from '../src/diagnostics.ts';
+import { limitDiagnostic, supplierDiagnostic } from '../src/diagnostics.ts';
 
 // The policy's "error" event from the failed signed simulation at Testnet ledger 6455571.
 // The top-level message only reported Error(Auth, InvalidAction).
@@ -16,6 +16,7 @@ test('recognizes the configured spending policy rejection inside the host author
 
 test('missing diagnostics and other contracts are not proof of a budget denial', () => {
   assert.equal(limitDiagnostic([], policy), undefined);
+  assert.equal(supplierDiagnostic([event], policy), undefined);
   assert.equal(
     limitDiagnostic([event], 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC'),
     undefined,

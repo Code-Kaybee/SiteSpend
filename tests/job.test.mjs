@@ -22,6 +22,7 @@ beforeEach((t) => t.mock.method(Date, 'now', () => now));
 
 const setup = {
   name: 'Supply run',
+  supplier: 'Yaba Plumbing Supply',
   workerName: 'Tunde',
   worker: '',
   budget: 5,
@@ -31,6 +32,7 @@ const rule = {
   id: 7,
   worker: 'worker-a',
   name: setup.name,
+  supplier: setup.supplier,
   budget: setup.budget,
   spent: 0,
   validUntil: 120,
@@ -71,25 +73,34 @@ test('invalid input cannot be rounded into an authorized amount', () => {
   }
 });
 
-test('Yaba Heights demo pays 75, blocks 301 and leaves 300 XLM available', () => {
+test('one 3 XLM payment succeeds across three attempts on the 5 XLM job', () => {
   const job = seedDemo();
   assert.equal(job.name, 'Yaba Heights');
-  assert.equal(job.budget, 500);
-  assert.equal(job.spent, 125);
-  assert.equal(remaining(job), 375);
-  assert.equal(partialReceipts(job), false);
-
-  const paid = demoPayment(job, purchase(75));
+  assert.equal(job.budget, 5);
+  assert.equal(job.supplier, setup.supplier);
+  const wrong = demoPayment(job, { ...purchase(3), recipient: 'Eko Building Supplies' });
+  assert.equal(wrong.events[0].kind, 'blocked');
+  assert.equal(wrong.events[0].blockReason, 'supplier');
+  assert.equal(wrong.events[0].hash, undefined);
+  assert.equal(remaining(wrong), 5);
+  const paid = demoPayment(wrong, purchase(3));
   assert.equal(paid.events[0].kind, 'payment');
-  assert.equal(remaining(paid), 300);
-  const denied = demoPayment(paid, purchase(301));
+  assert.equal(remaining(paid), 2);
+  const denied = demoPayment(paid, purchase(3));
   assert.equal(denied.events[0].kind, 'blocked');
-  assert.equal(denied.events[0].amount, 301);
-  assert.equal(denied.spent, 200);
-  assert.equal(remaining(denied), 300);
+  assert.equal(denied.events[0].blockReason, 'budget');
+  assert.equal(denied.events[0].hash, undefined);
+  assert.equal(denied.spent, 3);
+  assert.equal(remaining(denied), 2);
   assert.equal(partialReceipts(denied), false);
-  assert.equal(job.spent, 125);
-  assert.equal(job.events.length, 3);
+  assert.equal(job.spent, 0);
+  assert.equal(job.events.length, 1);
+});
+
+test('new simulated jobs require a known supplier', () => {
+  for (const supplier of [undefined, '', 'Unknown']) {
+    assert.throws(() => startDemo({ ...setup, supplier }), /approved supplier/);
+  }
 });
 
 test('cumulative spending accepts the last stroop and rejects the next one', () => {
@@ -178,6 +189,7 @@ test('live refresh updates policy totals and keeps receipts only for the same jo
   assert.deepEqual(updated.events, recent.events);
   assert.equal(remaining(updated), 2);
   assert.equal(partialReceipts(updated), true);
+  assert.deepEqual(liveJob({ ...rule, supplier: 'other' }, updated).events, []);
   assert.deepEqual(liveJob({ ...rule, id: 8 }, updated).events, []);
   assert.deepEqual(liveJob({ ...rule, worker: 'worker-b' }, updated).events, []);
 });

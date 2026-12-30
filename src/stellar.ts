@@ -33,7 +33,8 @@ import {
   type TransactionResult,
 } from 'smart-account-kit';
 import { Client } from 'smart-account-kit-bindings';
-import { limitDiagnostic } from './diagnostics';
+import { limitDiagnostic, supplierDiagnostic } from './diagnostics';
+import deployment from '../contracts/supplier/testnet.json';
 
 const env = import.meta.env;
 const rpcUrl = env.VITE_RPC_URL || 'https://soroban-testnet.stellar.org';
@@ -48,6 +49,7 @@ const ed25519VerifierAddress =
 export const spendingPolicy =
   env.VITE_SPENDING_LIMIT_POLICY_ADDRESS ||
   'CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5';
+export const supplierPolicy = env.VITE_SUPPLIER_POLICY_ADDRESS || deployment.contractId;
 export const server = new rpc.Server(rpcUrl, { timeout: 20_000 });
 const txOptions = { rpc: server, networkPassphrase, timeoutInSeconds: 30 };
 
@@ -61,6 +63,8 @@ export interface LiveRule {
   ledger: number;
   expired: boolean;
   canSign: boolean;
+  supplier?: string;
+  supplierPolicy?: string;
 }
 
 interface JobInput {
@@ -68,17 +72,22 @@ interface JobInput {
   budget: number;
   durationMinutes: number;
   worker?: string;
+  supplier: string;
 }
 
-export class BudgetExceededError extends Error {
+export class PolicyDenial extends Error {
   constructor(
+    readonly code: 3221 | 4101,
     readonly ledger: number,
     readonly diagnostic: string,
+    readonly invocationXdr: string,
   ) {
     super(
-      'The spending policy rejected this amount during signed simulation. No payment was submitted.',
+      code === 4101
+        ? 'Stellar rejected the unapproved supplier. No payment was submitted.'
+        : 'Stellar rejected the over-budget payment. No payment was submitted.',
     );
-    this.name = 'BudgetExceededError';
+    this.name = 'PolicyDenial';
   }
 }
 
@@ -127,8 +136,13 @@ function workerAddress(rule: ContextRule): string | null {
   if (
     rule.context_type.tag !== 'CallContract' ||
     rule.context_type.values[0] !== nativeToken ||
-    rule.policies.length !== 1 ||
-    rule.policies[0] !== spendingPolicy ||
+    // Jobs issued before supplier controls have only the spending policy.
+    // A rule may carry both policies in either order, but no unknown policies.
+    !rule.policies.includes(spendingPolicy) ||
+    !(
+      rule.policies.length === 1 ||
+      (rule.policies.length === 2 && rule.policies.includes(supplierPolicy))
+    ) ||
     rule.signers.length !== 1 ||
     signer.tag !== 'External' ||
     signer.values[0] !== ed25519VerifierAddress ||
@@ -187,7 +201,7 @@ async function discover(owner: string, worker?: string): Promise<ContextRule | n
 }
 
 // Both devices can inspect a policy without establishing an owner session.
-async function readPolicy(owner: string, id: number) {
+async function readPolicy(owner: string, id: number, policy: string, method: string) {
   const read = new TransactionBuilder(
     new Account('GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF', '0'),
     {
@@ -196,19 +210,29 @@ async function readPolicy(owner: string, id: number) {
     },
   )
     .addOperation(
-      new Contract(spendingPolicy).call(
-        'get_spending_limit_data',
-        xdr.ScVal.scvU32(id),
-        Address.fromString(owner).toScVal(),
-      ),
+      new Contract(policy).call(method, xdr.ScVal.scvU32(id), Address.fromString(owner).toScVal()),
     )
     .setTimeout(30)
     .build();
   const sim = await server.simulateTransaction(read);
   if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) {
-    throw new Error('Could not read the Stellar spending policy. Refresh to try again.');
+    throw new Error('Could not read the Stellar job policies. Refresh to try again.');
   }
-  const data: SpendingLimitData = scValToNative(sim.result.retval);
+  return { value: sim.result.retval, ledger: sim.latestLedger };
+}
+
+async function readSupplier(owner: string, id: number) {
+  const { value } = await readPolicy(owner, id, supplierPolicy, 'get_supplier');
+  if (value.type !== 'scvAddress') throw new Error('Unexpected supplier data from Stellar.');
+  const recipient = Address.fromScAddress(value.address).toString();
+  if (!StrKey.isValidEd25519PublicKey(recipient))
+    throw new Error('Unexpected supplier address from Stellar.');
+  return recipient;
+}
+
+async function readSpendingLimit(owner: string, id: number) {
+  const { value, ledger } = await readPolicy(owner, id, spendingPolicy, 'get_spending_limit_data');
+  const data: SpendingLimitData = scValToNative(value);
   if (
     typeof data?.spending_limit !== 'bigint' ||
     typeof data.cached_total_spent !== 'bigint' ||
@@ -220,7 +244,7 @@ async function readPolicy(owner: string, id: number) {
   ) {
     throw new Error('The spending policy returned an unsupported balance format.');
   }
-  return { data, ledger: sim.latestLedger };
+  return { data, ledger };
 }
 
 function checkTransferAuth(
@@ -246,6 +270,7 @@ function checkTransferAuth(
   ) {
     throw new Error('The requested signature did not match this payment.');
   }
+  return call.contractFn.toXdr('base64');
 }
 
 export class StellarSession {
@@ -253,6 +278,12 @@ export class StellarSession {
   // pays RPC fees and deploys wallets. It never receives authority over the job.
   private readonly feePayer = Keypair.random();
   private feeReady = false;
+  // The disposable fee account exists on Testnet before signed simulation.
+  // It is only ever used as a destination for the negative supplier check.
+  get alternateRecipient() {
+    return this.feePayer.publicKey();
+  }
+
   private readonly kit: SmartAccountKit;
   private worker?: Ed25519Signer;
   private joinedOwner?: string;
@@ -365,7 +396,10 @@ export class StellarSession {
     const validUntil = rule.valid_until;
     if (!worker || validUntil == null)
       throw new Error('The job no longer has the required Stellar protections.');
-    const { data, ledger } = await readPolicy(owner, rule.id);
+    const [{ data, ledger }, supplier] = await Promise.all([
+      readSpendingLimit(owner, rule.id),
+      rule.policies.includes(supplierPolicy) ? readSupplier(owner, rule.id) : undefined,
+    ]);
     if (validUntil - ledger >= data.period_ledgers) {
       throw new Error('This spending policy can reset before the job ends.');
     }
@@ -379,6 +413,8 @@ export class StellarSession {
       spent: stroopsToXlm(data.cached_total_spent),
       expired: validUntil < ledger,
       canSign: worker === this.worker?.address,
+      supplier,
+      supplierPolicy: supplier ? supplierPolicy : undefined,
     };
   }
 
@@ -438,8 +474,22 @@ export class StellarSession {
     ) {
       throw new Error('Choose a window from 1 to 1,440 minutes.');
     }
+    const supplier = input.supplier.trim();
+    if (!StrKey.isValidEd25519PublicKey(supplier))
+      throw new Error('Enter a valid supplier account starting with G.');
+    if (supplier === worker) throw new Error('The worker cannot be their own approved supplier.');
+    if (!StrKey.isValidContract(supplierPolicy) || supplierPolicy === spendingPolicy)
+      throw new Error('Supplier policy configuration is invalid.');
     const budget = tokenAmountToRawUnits(input.budget, 7);
-    const [existing, balance] = await Promise.all([discover(owner), this.balance()]);
+    const [existing, balance] = await Promise.all([
+      discover(owner),
+      this.balance(),
+      server.getAccount(supplier).catch(() => {
+        throw new Error(
+          'Could not confirm that supplier on Stellar Testnet. Check the address and try again.',
+        );
+      }),
+    ]);
     if (
       existing &&
       existing.valid_until != null &&
@@ -469,7 +519,10 @@ export class StellarSession {
       createCallContractContext(nativeToken),
       name,
       [signer],
-      new Map([[spendingPolicy, params]]),
+      new Map([
+        [spendingPolicy, params],
+        [supplierPolicy, Address.fromString(supplier).toScVal()],
+      ]),
       validUntil,
     );
     const proposedId = tx.result.id;
@@ -487,6 +540,8 @@ export class StellarSession {
         throw new Error('Rule details changed during authorization.');
       }
       const live = await this.snapshot(owner, rule);
+      if (live.supplier !== supplier)
+        throw new Error('The approved supplier on Stellar differs from the requested supplier.');
       if (live.budget !== input.budget)
         throw new Error('The budget on Stellar differs from the requested budget.');
       this.ruleId = rule.id;
@@ -531,6 +586,11 @@ export class StellarSession {
     if (!live || live.id !== ruleId || live.expired || !live.canSign) {
       throw new Error('This worker no longer has active access to the job.');
     }
+    // The two challenges must reach the contracts, but can never reach
+    // sendTransaction. Normal payments are checked locally as well.
+    if (!simulationOnly && live.supplier && live.supplier !== destination) {
+      throw new Error('Choose the supplier approved on Stellar.');
+    }
     await accountInstance(owner);
     const transfer = await buildDirectTokenTransfer(
       txOptions,
@@ -544,14 +604,14 @@ export class StellarSession {
       throw new Error('The payment did not produce a single authorization request.');
     }
     const entry = operation.auth[0];
-    checkTransferAuth(entry, operation.func, owner);
+    const invocationXdr = checkTransferAuth(entry, operation.func, owner);
     const signed = await signAuthEntryWithSigners(entry, [worker], {
       networkPassphrase,
       contextRuleIds: [live.id],
       authDigestScheme: KNOWN_AUTH_DIGEST_SCHEMES[accountWasmHash],
       expiration: Math.min(live.validUntil, live.ledger + 60),
     });
-    // A rejected signed simulation proves the contract enforced the cap. A
+    // A rejected signed simulation proves which policy enforced its rule. A
     // faucet failure, timeout or unrelated contract failure proves nothing.
     const proposed = new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase })
       .addOperation(Operation.invokeHostFunction({ func: operation.func, auth: [signed] }))
@@ -559,8 +619,18 @@ export class StellarSession {
       .build();
     const simulation = await server.simulateTransaction(proposed);
     if (rpc.Api.isSimulationError(simulation)) {
-      const denial = limitDiagnostic(simulation.events, spendingPolicy);
-      if (denial) throw new BudgetExceededError(simulation.latestLedger, denial.toXdr('base64'));
+      const supplierError =
+        live.supplier && destination !== live.supplier
+          ? supplierDiagnostic(simulation.events, supplierPolicy)
+          : undefined;
+      const denial = supplierError ?? limitDiagnostic(simulation.events, spendingPolicy);
+      if (denial)
+        throw new PolicyDenial(
+          supplierError ? 4101 : 3221,
+          simulation.latestLedger,
+          denial.toXdr('base64'),
+          invocationXdr,
+        );
       throw (
         decodeContractError(simulation.error) ??
         new Error(

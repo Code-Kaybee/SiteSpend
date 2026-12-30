@@ -1,0 +1,62 @@
+{
+  "network": "Stellar Testnet",
+  "generatedAt": "2026-12-30T10:18:56.927Z",
+  "job": "Yaba Heights",
+  "worker": "Field worker",
+  "status": "Active",
+  "capXLM": 5,
+  "spentXLM": 3,
+  "unusedXLM": 2,
+  "partialReceipts": false,
+  "scope": "Direct XLM transfers to the approved supplier only",
+  "supplier": "GCZFQVXWZRSKFXPRSOK5OXMVHIG3VWEK7KSWMHHTK44T2QLTQ7AYTSSO",
+  "supplierPolicy": "CBJLHBP62WX7EJL2WC4VHL5UALUTTRXBAAJFUNZFSQOLOMTKAE2LFEEN",
+  "ownerAccount": "CA2SE5EGIEDVKN53NMZLLP5HBFDPTJ7GG2B3YCGZD2HU2YBA2BBJBGO4",
+  "workerPublicKey": "GCXBP5ROQ75FG6DVL625YLU3DF2IKVDMBC7T2LOMOEYZ5DC4JPDM72TB",
+  "ruleId": 1,
+  "lastObservedLedger": 6520455,
+  "validThroughLedger": 6521168,
+  "note": "Latest observed spending, including confirmed payments. Activity includes available receipts and local attempts. Notes and names are local labels.",
+  "events": [
+    {
+      "kind": "blocked",
+      "title": "GCZFQV…YTSSO",
+      "detail": "Extra supplies",
+      "amount": 3,
+      "recipient": "GCZFQVXWZRSKFXPRSOK5OXMVHIG3VWEK7KSWMHHTK44T2QLTQ7AYTSSO",
+      "blockReason": "budget",
+      "denial": {
+        "code": 3221,
+        "ledger": 6520454,
+        "diagnosticXdr": "AAAAAAAAAAAAAAABtiJiAH+a9pUYlZfWVzET05Na/Lu/YZEupUztFzfrnNwAAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAAAAAyVAAAAEAAAAAEAAAACAAAADgAAABtmYWlsaW5nIHdpdGggY29udHJhY3QgZXJyb3IAAAAAAwAADJU=",
+        "invocationXdr": "AAAAAdeSi3LCcDzP6vfrn/TvTVBKVai5efybRQ6iyEK00c5hAAAACHRyYW5zZmVyAAAAAwAAABIAAAABNSJ0hkEHVTe7azK1v6cJRvmn5jaDvAjZHo9NYCDQQpAAAAASAAAAAAAAAACyWFb2zGSi3fGTldddlToNutiK+qVmHPNXOT1Bc4fBiQAAAAoAAAAAAAAAAAAAAAABycOA"
+      },
+      "time": "2026-12-30T10:18:53.291Z"
+    },
+    {
+      "kind": "payment",
+      "title": "GCZFQV…YTSSO",
+      "detail": "Pipe fittings",
+      "amount": 3,
+      "recipient": "GCZFQVXWZRSKFXPRSOK5OXMVHIG3VWEK7KSWMHHTK44T2QLTQ7AYTSSO",
+      "time": "2026-12-30T10:18:52.000Z",
+      "hash": "27c702c2c88bc73ffa2494da9ba7a867cd7fd32fd086b706fde13fb472013650",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/27c702c2c88bc73ffa2494da9ba7a867cd7fd32fd086b706fde13fb472013650"
+    },
+    {
+      "kind": "blocked",
+      "title": "GBTSJC…MGY2L",
+      "detail": "Supplier check",
+      "amount": 3,
+      "recipient": "GBTSJCUFJ37RPXF6ENPRXRTGQQAURDZUZ5VQLWEI6BUHQJUIWOLMGY2L",
+      "blockReason": "supplier",
+      "denial": {
+        "code": 4101,
+        "ledger": 6520452,
+        "diagnosticXdr": "AAAAAAAAAAAAAAABUrOF/tWv8iV6sLlTr7QC6TnG4QASWjcllBy3MmoBNLIAAAACAAAAAAAAAAIAAAAPAAAABWVycm9yAAAAAAAAAgAAAAAAABAFAAAAEAAAAAEAAAACAAAADgAAABtmYWlsaW5nIHdpdGggY29udHJhY3QgZXJyb3IAAAAAAwAAEAU=",
+        "invocationXdr": "AAAAAdeSi3LCcDzP6vfrn/TvTVBKVai5efybRQ6iyEK00c5hAAAACHRyYW5zZmVyAAAAAwAAABIAAAABNSJ0hkEHVTe7azK1v6cJRvmn5jaDvAjZHo9NYCDQQpAAAAASAAAAAAAAAABnJIqFTv8X3L4jXxvGZoQBSI80z2sF2IjwaHgmiLOWwwAAAAoAAAAAAAAAAAAAAAABycOA"
+      },
+      "time": "2026-12-30T10:18:36.634Z"
+    }
+  ]
+}

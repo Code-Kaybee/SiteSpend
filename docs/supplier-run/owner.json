@@ -1,0 +1,48 @@
+{
+  "network": "Stellar Testnet",
+  "generatedAt": "2026-12-30T10:19:10.541Z",
+  "job": "Yaba Heights",
+  "worker": "Tunde Adeyemi",
+  "status": "Revoked",
+  "capXLM": 5,
+  "spentXLM": 3,
+  "unusedXLM": 2,
+  "partialReceipts": false,
+  "scope": "Direct XLM transfers to the approved supplier only",
+  "supplier": "GCZFQVXWZRSKFXPRSOK5OXMVHIG3VWEK7KSWMHHTK44T2QLTQ7AYTSSO",
+  "supplierPolicy": "CBJLHBP62WX7EJL2WC4VHL5UALUTTRXBAAJFUNZFSQOLOMTKAE2LFEEN",
+  "ownerAccount": "CA2SE5EGIEDVKN53NMZLLP5HBFDPTJ7GG2B3YCGZD2HU2YBA2BBJBGO4",
+  "workerPublicKey": "GCXBP5ROQ75FG6DVL625YLU3DF2IKVDMBC7T2LOMOEYZ5DC4JPDM72TB",
+  "ruleId": 1,
+  "lastObservedLedger": 6520456,
+  "validThroughLedger": 6521168,
+  "note": "Latest observed spending, including confirmed payments. Activity includes available receipts and local attempts. Notes and names are local labels.",
+  "events": [
+    {
+      "kind": "revoke",
+      "title": "Worker access revoked",
+      "detail": "Tunde Adeyemi",
+      "time": "2026-12-30T10:19:06.212Z",
+      "hash": "af33bf8d94ae82c9ce9e527e83db4a28b7f9db60f0576832c75fd8876037f4b8",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/af33bf8d94ae82c9ce9e527e83db4a28b7f9db60f0576832c75fd8876037f4b8"
+    },
+    {
+      "amount": 3,
+      "recipient": "GCZFQVXWZRSKFXPRSOK5OXMVHIG3VWEK7KSWMHHTK44T2QLTQ7AYTSSO",
+      "kind": "payment",
+      "title": "GCZFQV…YTSSO",
+      "detail": "Stellar transfer",
+      "time": "2026-12-30T10:18:52.000Z",
+      "hash": "27c702c2c88bc73ffa2494da9ba7a867cd7fd32fd086b706fde13fb472013650",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/27c702c2c88bc73ffa2494da9ba7a867cd7fd32fd086b706fde13fb472013650"
+    },
+    {
+      "kind": "grant",
+      "title": "Worker access granted",
+      "detail": "Tunde Adeyemi",
+      "time": "2026-12-30T10:18:32.385Z",
+      "hash": "66c24280dc2a072068647dbf3925b8daee38b7d117349566871c7f83a372f7c9",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/66c24280dc2a072068647dbf3925b8daee38b7d117349566871c7f83a372f7c9"
+    }
+  ]
+}

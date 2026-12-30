@@ -9,7 +9,8 @@ export interface Entry {
   amount?: number;
   recipient?: string;
   hash?: string;
-  denial?: { code: 3221; ledger: number; diagnosticXdr: string };
+  blockReason?: 'supplier' | 'budget';
+  denial?: { code: 3221 | 4101; ledger: number; diagnosticXdr: string; invocationXdr: string };
 }
 export type Mode = 'demo' | 'owner' | 'worker';
 export interface Job {
@@ -17,6 +18,7 @@ export interface Job {
   budget: number;
   spent: number;
   workerName: string;
+  supplier?: string;
   events: Entry[];
   rule?: LiveRule;
   expiresAt: number;
@@ -28,6 +30,7 @@ export interface Setup {
   durationMinutes: number;
   worker: string;
   workerName: string;
+  supplier: string;
 }
 export type Payment = { amount: number; recipient: string; note: string };
 
@@ -79,6 +82,7 @@ export function timeLeft(job: Job, now: number) {
 }
 
 export function startDemo(setup: Setup, time = Date.now()): Job {
+  if (!merchants.includes(setup.supplier)) throw new Error('Choose an approved supplier.');
   return {
     ...setup,
     spent: 0,
@@ -88,44 +92,25 @@ export function startDemo(setup: Setup, time = Date.now()): Job {
   };
 }
 export function seedDemo(): Job {
-  const now = Date.now();
-  const job = startDemo(
-    {
-      name: 'Yaba Heights',
-      budget: 500,
-      durationMinutes: 240,
-      workerName: 'Tunde Adeyemi',
-      worker: '',
-    },
-    now - 78 * 60_000,
-  );
-  job.spent = 125;
-  job.events.unshift(
-    {
-      kind: 'payment',
-      title: merchants[1],
-      detail: 'Cement bags',
-      amount: 80,
-      time: now - 8 * 60_000,
-      recipient: merchants[1],
-    },
-    {
-      kind: 'payment',
-      title: merchants[2],
-      detail: 'Safety equipment',
-      amount: 45,
-      time: now - 39 * 60_000,
-      recipient: merchants[2],
-    },
-  );
-  return job;
+  return startDemo({
+    name: 'Yaba Heights',
+    budget: 5,
+    durationMinutes: 60,
+    workerName: 'Tunde Adeyemi',
+    worker: '',
+    supplier: merchants[0],
+  });
 }
 
 export function liveJob(rule: LiveRule, previous?: Job | null, workerName?: string): Job {
-  const same = previous?.rule?.id === rule.id && previous.rule.worker === rule.worker;
+  const same =
+    previous?.rule?.id === rule.id &&
+    previous.rule.worker === rule.worker &&
+    previous.rule.supplier === rule.supplier;
   return {
     rule,
     name: rule.name,
+    supplier: rule.supplier,
     spent: rule.spent,
     budget: rule.budget,
     workerName: workerName || (same ? previous.workerName : 'Field worker'),
@@ -156,16 +141,23 @@ export function demoPayment(job: Job, payment: Payment) {
     throw new Error('Invalid payment amount.');
   if (status(job, Date.now()) !== 'Active')
     throw new Error('Access has ended. Start a new job to make payments.');
-  const approved = units(payment.amount) <= units(remaining(job));
+  if (!job.supplier) throw new Error('Select a supplier before paying.');
+  const blockReason =
+    payment.recipient !== job.supplier
+      ? 'supplier'
+      : units(payment.amount) > units(remaining(job))
+        ? 'budget'
+        : undefined;
   const event: Entry = {
-    kind: approved ? 'payment' : 'blocked',
+    kind: blockReason ? 'blocked' : 'payment',
+    blockReason,
     time: Date.now(),
     title: payment.recipient,
     detail: payment.note,
     recipient: payment.recipient,
     amount: payment.amount,
   };
-  const spent = approved ? (units(job.spent) + units(payment.amount)) / 1e7 : job.spent;
+  const spent = !blockReason ? (units(job.spent) + units(payment.amount)) / 1e7 : job.spent;
   return record({ ...job, spent }, event);
 }
 
@@ -181,7 +173,11 @@ export function downloadReport(job: Job, owner: string, now: number) {
     spentXLM: job.spent,
     unusedXLM: remaining(job),
     partialReceipts: partialReceipts(job),
-    scope: 'Direct XLM transfers to any recipient',
+    scope: job.supplier
+      ? 'Direct XLM transfers to the approved supplier only'
+      : 'Direct XLM transfers to any recipient',
+    supplier: job.supplier,
+    supplierPolicy: rule?.supplierPolicy,
     ...(rule
       ? {
           ownerAccount: owner,

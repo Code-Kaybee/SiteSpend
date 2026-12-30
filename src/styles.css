@@ -36,6 +36,7 @@ body {
 }
 button,
 input,
+textarea,
 select {
   font: inherit;
   color: inherit;
@@ -484,6 +485,7 @@ footer {
   stroke-width: 2.1;
 }
 .worker {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   padding: 24px 26px;
@@ -553,9 +555,34 @@ dd {
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.worker .btn {
+.worker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.worker-actions .btn {
+  flex: 1;
   height: 39px;
   font-size: 13px;
+  padding: 0 10px;
+  gap: 6px;
+}
+.btn.supplier-test {
+  background: #fff6f0;
+  border-color: #ffdfcc;
+  color: #a9370b;
+}
+.btn.supplier-test:hover:not(:disabled) {
+  background: #ffecdf;
+  border-color: #ffc29d;
+}
+@container (max-width: 320px) {
+  .worker-actions .btn {
+    padding: 0 7px;
+  }
+  .worker-actions .btn:not(:only-child) svg {
+    display: none;
+  }
 }
 .activity {
   margin-top: 24px;
@@ -754,6 +781,7 @@ label {
   text-align: left;
 }
 input,
+textarea,
 select {
   font: inherit;
   font-size: 14px;
@@ -768,12 +796,52 @@ select {
   padding: 0 11px;
 }
 input:focus,
+textarea:focus,
 select:focus {
   border-color: #fc753e;
   box-shadow: 0 0 0 3px #ff612422;
 }
 input[readonly] {
   background: #f7f8fa;
+}
+.supplier-field,
+.supplier-details > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.supplier-field textarea {
+  padding: 9px 11px;
+  height: auto;
+  line-height: 1.4;
+  font-family: ui-monospace, monospace;
+  resize: vertical;
+}
+.supplier-field .link {
+  justify-self: start;
+}
+.supplier-details {
+  display: grid;
+  gap: 14px;
+}
+.supplier-details strong {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--sub);
+}
+.supplier-details svg {
+  width: 16px;
+  height: 16px;
+}
+.supplier-details > div:first-child strong {
+  color: #08784c;
+}
+.supplier-details span:not(.address) {
+  font-size: 16px;
+  font-weight: 580;
+  letter-spacing: -0.3px;
 }
 .pair {
   display: grid;
@@ -1071,6 +1139,26 @@ nav button {
   .heading {
     margin: 26px 0 20px;
   }
+  .heading:has(.proof-open) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .heading:has(.proof-open) .heading-copy {
+    display: contents;
+  }
+  .heading:has(.proof-open) .heading-copy p {
+    grid-area: auto;
+    margin: 0;
+  }
+  .heading:has(.proof-open) .actions {
+    grid-area: auto;
+    justify-self: stretch;
+    margin-top: 8px;
+  }
+  .heading:has(.proof-open) .actions .btn:not(.square) {
+    flex: 1;
+  }
   .heading-copy > div {
     gap: 10px;
   }
@@ -1105,7 +1193,7 @@ nav button {
     gap: 18px;
   }
   .worker .section-title,
-  .worker .btn {
+  .worker-actions {
     grid-column: span 2;
   }
   .worker dl {
@@ -1136,6 +1224,11 @@ nav button {
   .entry-name small {
     display: none;
   }
+  .entry-name:has(.symbol.blocked) small {
+    display: block;
+    color: #a1392d;
+    font-size: 12px;
+  }
   .activity-row time {
     grid-area: 2/1/3/2;
     font-size: 12px;
@@ -1157,6 +1250,9 @@ nav button {
   }
   .activity-row .arrow {
     grid-area: 1/3/3/4;
+  }
+  footer button {
+    min-height: 44px;
   }
 }
 @media (max-width: 560px) {
@@ -1219,7 +1315,8 @@ nav button {
     height: 35px;
     width: 35px;
   }
-  .heading .actions .dark {
+  .heading .actions .dark,
+  .heading .actions .proof-open {
     height: 35px;
     padding: 0 11px;
     gap: 5px;
@@ -1329,8 +1426,12 @@ nav button {
     padding: 0 13px;
   }
   input,
+  textarea,
   select {
     font-size: 16px;
+  }
+  .supplier-field textarea {
+    min-height: calc(3lh + 20px);
   }
   .filters select,
   .filters input {
@@ -1505,19 +1606,4 @@ nav button {
   justify-content: center;
   margin: 16px auto 0;
   min-height: 32px;
-}
-footer .mobile-proof {
-  display: none;
-}
-@media (max-width: 790px) {
-  .heading .proof-open,
-  footer:has(.mobile-proof) span {
-    display: none;
-  }
-  footer .mobile-proof {
-    display: flex;
-  }
-  footer button {
-    min-height: 44px;
-  }
 }

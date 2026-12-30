@@ -1,22 +1,34 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, ExternalLink, LoaderCircle, ShieldCheck } from 'lucide-react';
-import confirmed from '../docs/run/confirmed.json';
-import owner from '../docs/run/owner.json';
-import worker from '../docs/run/worker.json';
+import confirmed from '../docs/supplier-run/confirmed.json';
+import owner from '../docs/supplier-run/owner.json';
+import worker from '../docs/supplier-run/worker.json';
 import { explorer } from './job';
 import { Address, Modal, WalkthroughLink } from './components';
 import type { Workspace } from './use-workspace';
 import type { ReceiptStatus } from './evidence';
 
+const recorded = new Date(owner.generatedAt).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 const transactions = Object.entries(confirmed).sort((a, b) => a[1] - b[1]);
-const rejection = worker.events.find((event) => event.kind === 'blocked')!;
 const titles = [
   'Account created',
   'Account funded',
-  '5 XLM authorized',
-  '3 XLM paid',
-  'Worker access revoked',
+  `${owner.capXLM} XLM authorized · One supplier`,
+  `${owner.spentXLM} XLM paid to supplier`,
+  `Access revoked · ${owner.unusedXLM} XLM left`,
 ];
+
+// A simulation uses the latest closed ledger. If a receipt shares that ledger
+// it comes first. Only the submitted transactions have hashes we can check.
+const denials = worker.events
+  .filter((event) => event.kind === 'blocked')
+  .flatMap(({ amount, denial }) => (denial ? [{ amount, ...denial }] : []))
+  .sort((a, b) => a.ledger - b.ledger);
 
 export function Proof({ w }: { w: Workspace }) {
   const [checking, setChecking] = useState(false);
@@ -43,44 +55,10 @@ export function Proof({ w }: { w: Workspace }) {
   return (
     <Modal w={w} title="Testnet proof">
       <p>
-        Recorded on 27 December 2026. The owner gave a second browser permission to spend 5 XLM at
-        Yaba Heights.
+        {owner.job} · {recorded} UTC
+        <br />
+        Blocked attempts were simulated and never submitted.
       </p>
-      <div className="balance-line">
-        <span>Owner account</span>
-        <Address value={owner.ownerAccount} />
-      </div>
-      <section className="proof-list">
-        {transactions.map(([hash, ledger], i) => (
-          <div key={hash}>
-            {i === 4 && (
-              <div className="rejection">
-                <strong>Second 3 XLM payment blocked</strong>
-                <small>
-                  Only {owner.unusedXLM} XLM remained. Signed simulation returned error{' '}
-                  {rejection.denial!.code} at ledger{' '}
-                  {rejection.denial!.ledger.toLocaleString('en-US')}. No transaction was sent.
-                </small>
-              </div>
-            )}
-            <a href={explorer(hash)} target="_blank" rel="noreferrer">
-              <span>{results[i] === 'confirmed' ? <Check /> : i + 1}</span>
-              <div>
-                <strong>{titles[i]}</strong>
-                <small>
-                  Ledger {ledger.toLocaleString('en-US')} · {hash.slice(0, 8)}…
-                </small>
-                {results[i] === 'archived' && (
-                  <small>Saved hash matched · Live record unavailable</small>
-                )}
-                {results[i] === 'mismatch' && <small>Receipt mismatch · Inspect transaction</small>}
-                {results[i] === 'unavailable' && <small>Could not check receipt</small>}
-              </div>
-              <ExternalLink size={16} />
-            </a>
-          </div>
-        ))}
-      </section>
       <button className="btn primary wide" disabled={checking} onClick={verify}>
         {checking ? (
           <>
@@ -108,10 +86,68 @@ export function Proof({ w }: { w: Workspace }) {
                   : 'Try again or inspect the explorer links.')}
         </p>
       )}
-      <WalkthroughLink />
-      <a href="./Aala-job-report.pdf" target="_blank" className="text-link" rel="noreferrer">
+      <section className="proof-list" aria-label="Transactions and signed simulations">
+        {transactions.map(([hash, ledger], i) => (
+          <div key={hash}>
+            <a href={explorer(hash)} target="_blank" rel="noreferrer">
+              <span>{results[i] === 'confirmed' ? <Check /> : i + 1}</span>
+              <div>
+                <strong>{titles[i]}</strong>
+                <small>
+                  Ledger {ledger.toLocaleString('en-US')} · {hash.slice(0, 8)}…
+                </small>
+                {results[i] === 'archived' && (
+                  <small>Saved hash matched · Live record unavailable</small>
+                )}
+                {results[i] === 'mismatch' && <small>Receipt mismatch · Inspect transaction</small>}
+                {results[i] === 'unavailable' && <small>Could not check receipt</small>}
+              </div>
+              <ExternalLink size={16} />
+            </a>
+            {denials
+              .filter(
+                (d) => ledger <= d.ledger && d.ledger < (transactions[i + 1]?.[1] ?? Infinity),
+              )
+              .map((d) => (
+                <div key={d.code} className="rejection">
+                  <strong>
+                    {d.amount} XLM blocked ·{' '}
+                    {d.code === 4101 ? 'Unapproved supplier' : 'Over budget'}
+                  </strong>
+                  <small>
+                    Signed simulation · error {d.code} · ledger {d.ledger.toLocaleString('en-US')}
+                  </small>
+                </div>
+              ))}
+          </div>
+        ))}
+      </section>
+      <dl>
+        <div>
+          <dt>Owner account</dt>
+          <dd>
+            <Address value={owner.ownerAccount} />
+          </dd>
+        </div>
+        <div>
+          <dt>Supplier</dt>
+          <dd>
+            <Address value={owner.supplier} />
+          </dd>
+        </div>
+      </dl>
+      <a
+        href={`https://stellar.expert/explorer/testnet/contract/${owner.supplierPolicy}`}
+        target="_blank"
+        className="text-link"
+        rel="noreferrer"
+      >
+        Inspect supplier policy on Stellar Expert <ExternalLink size={16} />
+      </a>
+      <a href="./Aala-supplier-report.pdf" target="_blank" className="text-link" rel="noreferrer">
         Open the final job report (PDF) <ArrowUpRight size={16} />
       </a>
+      <WalkthroughLink />
     </Modal>
   );
 }

@@ -10,6 +10,7 @@ await mkdir(out, { recursive: true });
 const server = await preview({ preview: { host: 'localhost', port: 4173, open: false } });
 const base = server.resolvedUrls.local[0];
 const confirmed = new Map();
+const envelopes = {};
 const pageErrors = [];
 let submissions = 0;
 let browser;
@@ -27,6 +28,7 @@ async function openPage(url, viewport) {
     if (request.method() !== 'POST' || request.postDataJSON()?.method !== 'getTransaction') return;
     const { result } = await response.json().catch(() => ({}));
     if (result?.status !== 'SUCCESS' || confirmed.has(result.txHash)) return;
+    envelopes[result.txHash] = result.envelopeXdr;
     confirmed.set(result.txHash, result.ledger);
     console.log('Confirmed', result.ledger, result.txHash);
   });
@@ -88,6 +90,10 @@ try {
   const signer = await worker.locator('main code').innerText();
   await owner.getByLabel('Worker name').fill('Tunde Adeyemi');
   await owner.getByLabel('Worker public key').fill(signer);
+  await click(owner, 'Create Testnet supplier');
+  const supplier = await owner.getByLabel('Supplier public address').inputValue();
+  assert.match(supplier, /^G[A-Z2-7]{55}$/);
+  assert.notEqual(supplier, signer);
   await snapshot(owner, 'permission');
   await click(owner, 'Authorize with passkey');
   await click(worker, 'Find job');
@@ -95,8 +101,18 @@ try {
   assert.equal(await worker.locator('.total').innerText(), '5.00 XLM');
   assert.equal(await owner.getByRole('button', { name: 'Make payment' }).count(), 0);
   console.log('Worker connected to', address);
+  const beforeSupplier = submissions;
+  await click(worker, 'Try other supplier');
+  assert.equal(await worker.getByLabel('Amount in XLM').inputValue(), '3');
+  await click(worker, 'Check supplier');
+  await worker.getByText(/error 4101 during signed simulation/i).waitFor();
+  assert.equal(submissions, beforeSupplier, 'The supplier check must never submit');
+  await snapshot(worker, 'supplier-blocked');
+  await click(worker, 'Done');
+  assert.equal(await worker.locator('.total').innerText(), '5.00 XLM');
+  console.log('Wrong supplier blocked before submission, full budget remains');
   await click(worker, 'Make payment');
-  await click(worker, 'Create Testnet recipient');
+  assert.equal(await worker.getByLabel('Amount in XLM').inputValue(), '3');
   await worker.getByLabel('Purchase note').fill('Pipe fittings');
   await snapshot(worker, 'payment');
   await click(worker, 'Send Testnet XLM');
@@ -112,8 +128,16 @@ try {
   await snapshot(worker, 'blocked');
   await click(worker, 'Job report');
   const receipt = await saveReport(worker, 'worker');
-  const denial = receipt.events.find((e) => e.kind === 'blocked');
+  const wrong = receipt.events.find((e) => e.blockReason === 'supplier');
+  const denial = receipt.events.find((e) => e.blockReason === 'budget');
+  assert.equal(receipt.supplier, supplier);
+  assert.equal(wrong.amount, 3);
+  assert.equal(wrong.denial.code, 4101);
+  assert.notEqual(wrong.recipient, supplier);
+  assert.equal(wrong.hash, undefined);
   const payment = receipt.events.find((e) => e.kind === 'payment');
+  assert.equal(payment.recipient, supplier);
+  assert.equal(denial.recipient, supplier);
   assert.equal(denial.amount, 3);
   assert.equal(denial.denial.code, 3221);
   assert.equal(denial.hash, undefined);
@@ -133,6 +157,8 @@ try {
   assert.equal(report.status, 'Revoked');
   assert.equal(report.ownerAccount, address);
   assert.equal(report.workerPublicKey, signer);
+  assert.equal(report.supplier, supplier);
+  assert.equal(report.supplierPolicy, receipt.supplierPolicy);
   assert.equal(report.unusedXLM, 2);
   assert.equal(report.partialReceipts, false);
   assert.equal(report.events.find((e) => e.kind === 'payment').hash, payment.hash);
@@ -146,7 +172,11 @@ try {
   assert.equal(await worker.getByRole('button', { name: 'Make payment' }).count(), 0);
   await snapshot(worker, 'revoked');
   assert.equal(confirmed.size, 5);
-  await writeFile(out + '/confirmed.json', JSON.stringify(Object.fromEntries(confirmed), null, 2));
+  await writeFile(
+    out + '/confirmed.json',
+    JSON.stringify(Object.fromEntries(confirmed), null, 2) + '\n',
+  );
+  await writeFile(out + '/envelopes.json', JSON.stringify(envelopes, null, 2) + '\n');
   assert.deepEqual(pageErrors, []);
   console.log('Passed. Both sessions saw revocation. Receipts saved to ' + out);
 } finally {

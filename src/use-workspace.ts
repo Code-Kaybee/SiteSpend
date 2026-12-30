@@ -3,6 +3,7 @@ import {
   demoPayment,
   isExpired,
   liveJob,
+  merchants,
   partialReceipts,
   record,
   remaining,
@@ -25,6 +26,7 @@ export type Panel =
   | 'setup'
   | 'pay'
   | 'challenge'
+  | 'other'
   | 'revoke'
   | 'receipt'
   | 'report'
@@ -82,6 +84,7 @@ export function useWorkspace() {
   const [balance, setBalance] = useState<number | null>(null);
   const [worker, setWorker] = useState('');
   const [recipient, setRecipient] = useState('');
+  const [supplier, setSupplier] = useState('');
   const [invite, setInvite] = useState(invitation?.[1] ?? '');
   const [history, setHistory] = useState<{ job: Job; owner: string }[]>([]);
   const [panel, setPanel] = useState<Panel>(location.hash === '#proof' ? 'proof' : null);
@@ -98,6 +101,10 @@ export function useWorkspace() {
   const locked = useRef(false);
   const job = mode === 'demo' ? demo : current;
   const active = job && status(job, now) === 'Active';
+  const alternateRecipient =
+    mode === 'demo'
+      ? merchants.find((merchant) => merchant !== demo.supplier)!
+      : (session.current?.alternateRecipient ?? '');
 
   async function live() {
     if (!session.current) session.current = new (await import('./stellar')).StellarSession();
@@ -109,6 +116,7 @@ export function useWorkspace() {
     if (location.hash === '#proof' && next !== 'proof')
       window.history.replaceState(null, '', location.pathname + location.search);
     setError(null);
+    if (next === 'setup') setSupplier('');
     setPanel(next);
   }
   function showReceipt(item: Entry) {
@@ -308,6 +316,7 @@ export function useWorkspace() {
       setHistory((list) => list.filter((item) => !item.job.rule));
       setBalance(null);
       setRecipient('');
+      setSupplier('');
       setConnectedAs(null);
       setPanel(null);
       setPage('overview');
@@ -336,6 +345,7 @@ export function useWorkspace() {
       if (!setup.name || new TextEncoder().encode(setup.name).length > 20)
         throw new Error('Use a job name between 1 and 20 bytes.');
       if (!setup.workerName) throw new Error('Enter the worker’s name.');
+      if (!setup.supplier?.trim()) throw new Error('Choose an approved supplier.');
       if (mode === 'demo') {
         archive(demo);
         setDemo(startDemo(setup));
@@ -362,6 +372,11 @@ export function useWorkspace() {
     });
   }
 
+  function createSupplier() {
+    void run('Preparing a Testnet supplier…', async () =>
+      setSupplier(await (await live()).createRecipient()),
+    );
+  }
   function createRecipient() {
     void run('Preparing a Testnet recipient…', async () =>
       setRecipient(await (await live()).createRecipient()),
@@ -369,17 +384,20 @@ export function useWorkspace() {
   }
 
   function pay(payment: Payment, challenge: boolean) {
-    void run(challenge ? 'Checking spending limit…' : 'Signing payment…', async () => {
+    const label = panel === 'other' ? 'Checking supplier…' : 'Checking spending limit…';
+    void run(challenge ? label : 'Signing payment…', async () => {
       if (!job || !active) throw new Error('Worker access is no longer active.');
       if (!payment.recipient) throw new Error('Enter a payment recipient.');
       if (mode === 'demo') {
         const next = demoPayment(job, payment);
+        if (challenge && next.events[0].kind !== 'blocked')
+          throw new Error('This payment would be allowed. No simulated budget was spent.');
         setDemo(next);
         showReceipt(next.events[0]);
         return;
       }
       const api = await live();
-      const { BudgetExceededError } = await import('./stellar');
+      const { PolicyDenial } = await import('./stellar');
       const event: Entry = {
         kind: 'payment',
         title: short(payment.recipient),
@@ -403,14 +421,20 @@ export function useWorkspace() {
         else next = endAccess(job);
         setBalance(null);
       } catch (err) {
-        if (!(err instanceof BudgetExceededError)) throw err;
+        if (!(err instanceof PolicyDenial)) throw err;
         event.kind = 'blocked';
-        event.denial = { code: 3221, ledger: err.ledger, diagnosticXdr: err.diagnostic };
+        event.blockReason = err.code === 4101 ? 'supplier' : 'budget';
+        event.denial = {
+          code: err.code,
+          ledger: err.ledger,
+          diagnosticXdr: err.diagnostic,
+          invocationXdr: err.invocationXdr,
+        };
         try {
           const rule = await api.refresh();
           if (rule && rule.id === job.rule?.id) next = liveJob(rule, job);
         } catch {
-          setWarning('The cap blocked this payment. Refresh for the latest balance.');
+          setWarning('The policy blocked this payment. Refresh for the latest balance.');
         }
       }
       setCurrent(withSettledPayments(record(next, event)));
@@ -467,6 +491,10 @@ export function useWorkspace() {
     worker,
     recipient,
     setRecipient,
+    alternateRecipient,
+    supplier,
+    setSupplier,
+    createSupplier,
     invite,
     setInvite,
     panel,

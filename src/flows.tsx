@@ -16,9 +16,10 @@ import {
   ShieldBan,
   ShieldCheck,
   Smartphone,
+  Store,
   Wallet,
 } from 'lucide-react';
-import { Address, Guide, Modal, Receipt, Report, Tx } from './components';
+import { Address, Guide, Modal, Receipt, Report, SupplierRow, Tx } from './components';
 import { format, parseAmount, remaining, units, merchants, type Job } from './job';
 import type { Workspace } from './use-workspace';
 import { Proof } from './proof';
@@ -83,6 +84,7 @@ function Setup({ w }: { w: Workspace }) {
         budget: parseAmount(value('cap')),
         durationMinutes: Number(value('duration')),
         worker: value('key'),
+        supplier: value('supplier'),
       });
     } catch (err) {
       w.setError({ message: (err as Error).message });
@@ -102,7 +104,7 @@ function Setup({ w }: { w: Workspace }) {
       <p>
         {demo
           ? 'Start a simulated job. The previous demo moves to your reports.'
-          : 'The owner passkey approves one temporary spending rule.'}
+          : 'Use your passkey to approve one supplier, a total budget and an expiry.'}
       </p>
       <form onSubmit={submit}>
         <label>
@@ -128,7 +130,7 @@ function Setup({ w }: { w: Workspace }) {
         <div className="pair">
           <label>
             Budget in XLM
-            <input name="cap" inputMode="decimal" required defaultValue={demo ? '500' : '5'} />
+            <input name="cap" inputMode="decimal" required defaultValue="5" />
           </label>
           <label>
             Access window
@@ -141,6 +143,36 @@ function Setup({ w }: { w: Workspace }) {
             </select>
           </label>
         </div>
+        {demo ? (
+          <label>
+            Approved supplier
+            <select name="supplier" required>
+              {merchants.map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <div className="supplier-field">
+            <label>
+              Supplier public address
+              <textarea
+                name="supplier"
+                rows={2}
+                required
+                spellCheck="false"
+                autoCapitalize="none"
+                placeholder="G…"
+                value={w.supplier}
+                onChange={(e) => w.setSupplier(e.target.value)}
+              />
+            </label>
+            <button type="button" className="link under" onClick={w.createSupplier}>
+              <Plus />
+              Create Testnet supplier
+            </button>
+          </div>
+        )}
         {!demo && (
           <>
             <div className="segments">
@@ -175,7 +207,11 @@ function Setup({ w }: { w: Workspace }) {
             )}
           </>
         )}
-        <p className="note">The worker can send XLM to any recipient within the job limit.</p>
+        <p className="note">
+          {demo
+            ? 'Only the selected supplier can receive payments for this job.'
+            : 'Check the supplier address before approving. The worker can only pay this address.'}
+        </p>
         <button className="btn primary wide">
           {demo ? 'Create demo job' : 'Authorize with passkey'} <ArrowRight />
         </button>
@@ -184,20 +220,26 @@ function Setup({ w }: { w: Workspace }) {
   );
 }
 
-function Pay({ w, job, challenge }: { w: Workspace; job: Job; challenge: boolean }) {
+function Pay({ w, job }: { w: Workspace; job: Job }) {
   const demo = w.mode === 'demo';
+  const other = w.panel === 'other';
+  const challenge = other || w.panel === 'challenge';
   const left = remaining(job);
-  const suggested = challenge ? (units(left) + 10_000_000) / 1e7 : Math.min(left, demo ? 75 : 3);
+  const suggested = w.panel === 'challenge' ? (units(left) + 10_000_000) / 1e7 : Math.min(left, 3);
   const [amount, setAmount] = useState(suggested.toFixed(7).replace(/\.?0+$/, '') || '0');
-  const [merchant, setMerchant] = useState(merchants[0]);
-  const [note, setNote] = useState(challenge ? 'Extra supplies' : demo ? 'Pipe fittings' : '');
+  const [note, setNote] = useState(
+    other ? 'Supplier check' : challenge ? 'Extra supplies' : demo ? 'Pipe fittings' : '',
+  );
+  const recipient = other ? w.alternateRecipient : job.supplier || w.recipient.trim();
+  const canCheckSupplier = !!job.supplier && !!recipient && recipient !== job.supplier && left > 0;
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (other && !canCheckSupplier) return;
     try {
       const value = challenge ? suggested : parseAmount(amount);
       w.pay(
         {
-          recipient: demo ? merchant : w.recipient.trim(),
+          recipient,
           amount: value,
           note: note.trim() || 'Materials',
         },
@@ -208,7 +250,10 @@ function Pay({ w, job, challenge }: { w: Workspace; job: Job; challenge: boolean
     }
   }
   return (
-    <Modal w={w} title={challenge ? 'Try over limit' : 'Make payment'}>
+    <Modal
+      w={w}
+      title={other ? 'Try other supplier' : challenge ? 'Try over limit' : 'Make payment'}
+    >
       <p>
         {demo
           ? 'Demo mode · Simulated payment'
@@ -221,31 +266,44 @@ function Pay({ w, job, challenge }: { w: Workspace; job: Job; challenge: boolean
         <strong>{format(left)} XLM left</strong>
       </div>
       <form onSubmit={submit}>
-        {demo ? (
-          <label>
-            Recipient
-            <select value={merchant} onChange={(e) => setMerchant(e.target.value)}>
-              {merchants.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </label>
+        {job.supplier ? (
+          <div className="supplier-details">
+            <div>
+              <strong>
+                <ShieldCheck />
+                Approved supplier
+              </strong>
+              {demo ? <span>{job.supplier}</span> : <Address value={job.supplier} full />}
+            </div>
+            {other && (
+              <div>
+                <strong>
+                  <Store />
+                  Other supplier
+                </strong>
+                {demo ? <span>{recipient}</span> : <Address value={recipient} full />}
+              </div>
+            )}
+          </div>
         ) : (
-          <label>
-            Recipient public address
-            <input
-              required
-              spellCheck="false"
-              autoCapitalize="none"
-              placeholder="G…"
-              value={w.recipient}
-              onChange={(e) => w.setRecipient(e.target.value)}
-            />
+          <div className="supplier-field">
+            <p className="notice warning">This older job allows payments to any recipient.</p>
+            <label>
+              Recipient public address
+              <input
+                required
+                spellCheck="false"
+                autoCapitalize="none"
+                placeholder="G…"
+                value={w.recipient}
+                onChange={(e) => w.setRecipient(e.target.value)}
+              />
+            </label>
             <button type="button" className="link under" onClick={w.createRecipient}>
               <Plus />
               Create Testnet recipient
             </button>
-          </label>
+          </div>
         )}
         <label>
           Amount in XLM
@@ -261,10 +319,10 @@ function Pay({ w, job, challenge }: { w: Workspace; job: Job; challenge: boolean
           <div className="notice">
             <ShieldBan />
             <div>
-              This purchase is 1 XLM above the remaining budget.{' '}
-              {demo
-                ? 'See how the simulated rule responds.'
-                : 'Check the policy without submitting a transfer.'}
+              {other
+                ? 'The amount fits the budget. Test whether the worker can pay a different supplier.'
+                : 'This purchase is 1 XLM above the remaining budget.'}{' '}
+              No payment will be submitted.
             </div>
           </div>
         ) : (
@@ -278,15 +336,21 @@ function Pay({ w, job, challenge }: { w: Workspace; job: Job; challenge: boolean
             />
           </label>
         )}
-        <p className="note">
-          {demo
-            ? 'No money will move.'
-            : challenge
-              ? 'Only a spending limit error counts as a budget denial.'
+        {!challenge && (
+          <p className="note">
+            {demo
+              ? 'No money will move.'
               : 'Only send to a Testnet account you recognize. Notes stay in this tab.'}
-        </p>
-        <button className="btn primary wide">
-          {challenge ? 'Check spending limit' : demo ? 'Simulate payment' : 'Send Testnet XLM'}{' '}
+          </p>
+        )}
+        <button className="btn primary wide" disabled={other && !canCheckSupplier}>
+          {other
+            ? 'Check supplier'
+            : challenge
+              ? 'Check spending limit'
+              : demo
+                ? 'Simulate payment'
+                : 'Send Testnet XLM'}{' '}
           <ArrowUpRight />
         </button>
       </form>
@@ -337,7 +401,7 @@ export function Panel({ w }: { w: Workspace }) {
     return (
       <Modal w={w} title="Reset demo?">
         <p>
-          Restore Yaba Heights with 375 XLM available. This clears this tab’s simulated activity.
+          Restore Yaba Heights with 5 XLM available. This clears this tab’s simulated activity.
           Testnet jobs stay separate.
         </p>
         <div className="actions">
@@ -441,12 +505,17 @@ export function Panel({ w }: { w: Workspace }) {
             <dt>Permission</dt>
             <dd>Direct XLM transfers</dd>
           </div>
-          <div>
-            <dt>Recipients</dt>
-            <dd>Any recipient</dd>
-          </div>
+          <SupplierRow job={job} />
           {job.rule ? (
             <>
+              {job.rule.supplierPolicy && (
+                <div>
+                  <dt>Supplier policy</dt>
+                  <dd>
+                    <Address value={job.rule.supplierPolicy} />
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt>Job rule</dt>
                 <dd>#{job.rule.id}</dd>
@@ -468,6 +537,9 @@ export function Panel({ w }: { w: Workspace }) {
           )}
         </dl>
         <p>
+          {job.supplier
+            ? 'Only the approved supplier can be paid.'
+            : 'This older job allows payments to any recipient.'}{' '}
           All purchases count toward one limit.{' '}
           {job.rule
             ? 'Time remaining is an estimate. The ledger number determines expiry.'
@@ -500,8 +572,7 @@ export function Panel({ w }: { w: Workspace }) {
         </div>
       </Modal>
     );
-  if (panel === 'pay' || panel === 'challenge')
-    return <Pay w={w} job={job} challenge={panel === 'challenge'} />;
+  if (panel === 'pay' || panel === 'challenge' || panel === 'other') return <Pay w={w} job={job} />;
   if (panel === 'receipt' && w.receipt) return <Receipt event={w.receipt} w={w} job={job} />;
   if (panel === 'report') return <Report job={job} w={w} />;
   return null;
@@ -550,7 +621,7 @@ export function Onboarding({ w }: { w: Workspace }) {
       <h2>{w.owner ? 'Ready for a supply run' : 'Set up your job account'}</h2>
       <p>
         {w.owner
-          ? 'Choose a worker and give them a temporary XLM spending limit.'
+          ? 'Choose a worker, approve a supplier and set a temporary XLM spending limit.'
           : 'Create a smart account with your passkey. Give a worker a capped budget without sharing your wallet key.'}
       </p>
       {w.owner ? (

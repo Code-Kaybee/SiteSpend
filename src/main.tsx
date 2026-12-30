@@ -14,10 +14,11 @@ import {
   RotateCcw,
   ShieldCheck,
   ShieldEllipsis,
+  Store,
   Wallet,
   WifiOff,
 } from 'lucide-react';
-import { Activity, Address, Feedback, JobStatement } from './components';
+import { Activity, Address, Feedback, JobStatement, Supplier } from './components';
 import { Onboarding, Panel } from './flows';
 import { format, remaining, status, timeLeft, type Job } from './job';
 import { useWorkspace, type Workspace } from './use-workspace';
@@ -141,6 +142,7 @@ function Budget({ job, w }: { job: Job; w: Workspace }) {
 }
 
 function Worker({ job, w }: { job: Job; w: Workspace }) {
+  const canCheckSupplier = job.supplier && w.active && (!job.rule || job.rule.canSign);
   return (
     <article className="panel worker">
       <div className="section-title">
@@ -172,25 +174,56 @@ function Worker({ job, w }: { job: Job; w: Workspace }) {
         </div>
         <div>
           <dt>
-            <ShieldCheck />
-            Permission
+            <Store />
+            Supplier
           </dt>
-          <dd>{w.active ? 'XLM transfers' : 'None'}</dd>
+          <dd>
+            <Supplier job={job} />
+          </dd>
         </div>
       </dl>
-      {w.mode === 'worker' || !w.active ? (
-        <button className="btn wide" onClick={() => w.navigate('activity')}>
-          <FileClock />
-          View activity
-        </button>
-      ) : (
-        <button className="btn wide danger" onClick={() => w.open('revoke')}>
-          <Ban size={16} />
-          Revoke access
-        </button>
-      )}
+      <div className="worker-actions">
+        {canCheckSupplier && (
+          <button
+            className="btn supplier-test"
+            disabled={w.remaining <= 0}
+            onClick={() => w.open('other')}
+          >
+            <ShieldEllipsis />
+            Try other supplier
+          </button>
+        )}
+        {w.mode === 'worker' || !w.active ? (
+          <button className="btn" onClick={() => w.navigate('activity')}>
+            <FileClock />
+            View activity
+          </button>
+        ) : (
+          <button className="btn danger" onClick={() => w.open('revoke')}>
+            <Ban size={16} />
+            Revoke access
+          </button>
+        )}
+      </div>
     </article>
   );
+}
+
+function jobDescription(job: Job, w: Workspace) {
+  if (!w.active) return 'This job is closed. The unused amount stays with the owner.';
+  if (w.mode === 'worker') return 'Worker view · Keep this tab open to sign payments.';
+  if (w.mode === 'owner')
+    return job.rule?.canSign
+      ? 'Owner and worker in this tab · Reloading loses the worker key.'
+      : 'Owner view · Payments require the original worker key.';
+  if (w.page === 'activity') return 'Review simulated payments and blocked attempts for this job.';
+  const left = remaining(job);
+  if (left > 0 && !job.events.some((event) => event.blockReason === 'supplier'))
+    return 'Let a worker pay one supplier without sharing your key. Try a different supplier.';
+  if (!job.spent) return `Pay ${job.supplier} ${format(Math.min(3, left))} XLM for pipe fittings.`;
+  if (!job.events.some((event) => event.blockReason === 'budget'))
+    return 'Payment approved. Now try spending more than the remaining budget.';
+  return 'Revoke access to close the job and keep any unused funds.';
 }
 
 function App() {
@@ -226,17 +259,7 @@ function App() {
                       {state}
                     </span>
                   </div>
-                  <p>
-                    {!w.active
-                      ? 'This job is closed. The unused amount stays with the owner.'
-                      : demo
-                        ? 'Let a worker buy supplies without sharing your wallet key.'
-                        : w.mode === 'worker'
-                          ? 'Worker view · Keep this tab open to sign payments.'
-                          : job.rule?.canSign
-                            ? 'Owner and worker in this tab · Reloading loses the worker key.'
-                            : 'Owner view · Payments require the original worker key.'}
-                  </p>
+                  <p>{jobDescription(job, w)}</p>
                 </div>
                 <div className="actions">
                   {demo ? (
@@ -309,12 +332,6 @@ function App() {
             </svg>
             Built on Stellar
           </span>
-          {demo && (
-            <button className="mobile-proof" onClick={() => w.open('proof')}>
-              <ShieldCheck size={16} />
-              Testnet proof
-            </button>
-          )}
           <button onClick={() => w.switchMode(demo ? 'owner' : 'demo')}>
             {demo ? 'Open Stellar Testnet' : 'Explore demo mode'} <ArrowUpRight size={15} />
           </button>

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
-import ledgers from '../docs/run/confirmed.json' with { type: 'json' };
+import ledgers from '../docs/supplier-run/confirmed.json' with { type: 'json' };
 
 const server = process.env.AALA_LOCAL_APP
   ? null

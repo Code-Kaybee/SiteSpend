@@ -48,7 +48,7 @@ async function exerciseDemo(width, height, mobile) {
       .waitFor();
 
   await page.goto(base);
-  await remaining(375);
+  await remaining(5);
   assert.match(await page.title(), /^Ààlà/);
   const brand = page.getByRole('button', { name: 'Ààlà', exact: true });
   const logo = brand.getByRole('img', { name: 'Ààlà', exact: true });
@@ -59,18 +59,30 @@ async function exerciseDemo(width, height, mobile) {
   await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode())));
   assert.equal(await page.locator('main .budget .crane').count(), 1);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (mobile) {
+    const proof = await page
+      .getByRole('button', { name: 'Testnet proof', exact: true })
+      .boundingBox();
+    assert.ok(proof && proof.y >= 0 && proof.y + proof.height <= height);
+  }
+  await press('Try other supplier', page);
+  assert.equal(await dialog.getByLabel('Amount in XLM').inputValue(), '3');
+  await press('Check supplier');
+  await dialog.getByText('Supplier not approved').waitFor();
+  await press('Done');
+  await remaining(5);
   await press('Make payment', page);
-  assert.equal(await dialog.getByLabel('Amount in XLM').inputValue(), '75');
+  assert.equal(await dialog.getByLabel('Amount in XLM').inputValue(), '3');
   await press('Simulate payment');
   await dialog.getByText('Payment receipt').waitFor();
   await press('Done');
-  await remaining(300);
+  await remaining(2);
   await press('Try over limit', page);
-  assert.equal(await dialog.getByLabel('Amount in XLM').inputValue(), '301');
+  assert.equal(await dialog.getByLabel('Amount in XLM').inputValue(), '3');
   await press('Check spending limit');
   await dialog.getByText('Over budget').waitFor();
   await press('Done');
-  await remaining(300);
+  await remaining(2);
   await press('Revoke access', page);
   await press('Revoke access');
   await press('Job report');
@@ -81,13 +93,19 @@ async function exerciseDemo(width, height, mobile) {
   const report = JSON.parse(await readFile(await download.path(), 'utf8'));
   assert.match(report.network, /Simulation/);
   assert.equal(report.status, 'Revoked');
-  assert.deepEqual([report.capXLM, report.spentXLM, report.unusedXLM], [500, 200, 300]);
+  assert.equal(report.supplier, 'Yaba Plumbing Supply');
   assert.deepEqual(
-    report.events.slice(0, 3).map((e) => [e.kind, e.amount]),
+    report.events.filter((e) => e.kind === 'blocked').map((e) => e.blockReason),
+    ['budget', 'supplier'],
+  );
+  assert.deepEqual([report.capXLM, report.spentXLM, report.unusedXLM], [5, 3, 2]);
+  assert.deepEqual(
+    report.events.slice(0, 4).map((e) => [e.kind, e.amount]),
     [
       ['revoke', undefined],
-      ['blocked', 301],
-      ['payment', 75],
+      ['blocked', 3],
+      ['payment', 3],
+      ['blocked', 3],
     ],
   );
   await page.emulateMedia({ media: 'print' });
@@ -100,7 +118,7 @@ async function exerciseDemo(width, height, mobile) {
   if (mobile) await press('Demo mode', page);
   await press('Reset demo', mobile ? dialog : page);
   await press('Reset demo');
-  await remaining(375);
+  await remaining(5);
   assert.ok(await page.getByRole('button', { name: 'Make payment' }).isEnabled());
   await press('Testnet proof', page);
   assert.equal(await dialog.locator('.proof-list').getByRole('link').count(), 5);
@@ -112,8 +130,10 @@ async function exerciseDemo(width, height, mobile) {
   assert.match(media.headers()['content-type'], /^video\/mp4/);
   assert.equal((await media.body()).toString('ascii', 4, 8), 'ftyp');
   const pdf = await dialog.getByRole('link', { name: /final job report/ }).getAttribute('href');
+  assert.equal(pdf, './Aala-supplier-report.pdf');
   const file = await page.request.get(new URL(pdf, base).href);
   assert.equal((await file.body()).toString('ascii', 0, 5), '%PDF-');
+  await dialog.getByText(/error 4101/).waitFor();
   await dialog.getByText(/error 3221/).waitFor();
   checkingProof = true;
   await press('Check receipts on Stellar');
