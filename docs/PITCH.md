@@ -2,11 +2,11 @@
 
 ## Ten seconds
 
-“Ààlà means ‘limit’ in Yorùbá. Set how much a worker can spend from your business account and when access ends.”
+“Ààlà means ‘limit’ in Yorùbá. Choose who your worker can pay, how much they can spend and when access ends.”
 
-## 55-second Testnet video
+## Original 55-second Testnet video
 
-The [walkthrough](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) pairs a generated English voiceover with screens captured during one live run on 27 December 2026. Mute the video if you prefer to present live.
+The [walkthrough](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) pairs a generated English voiceover with screens captured during one live run on 27 December 2026. It covers the original spending limit. Use the interactive demo below to show the new supplier check.
 
 | Time   | Screen           | Narration                                                                                               |
 | ------ | ---------------- | ------------------------------------------------------------------------------------------------------- |
@@ -21,41 +21,38 @@ The [walkthrough](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) pai
 | 44–49s | Worker view      | “The payment button disappears. There’s no unused cash to collect.”                                     |
 | 49–55s | Testnet proof    | “Open Testnet proof to check all five transactions yourself. No wallet required.”                       |
 
-## One-minute interactive fallback
+## One-minute interactive demo
 
-Start in demo mode with the seeded job open. Keep the mode label visible. The amounts below are illustrative.
+Start with the sample job open in [demo mode](https://site-spend-three.vercel.app/). Keep the simulation label visible.
 
-| Time   | Show                       | Say                                                                                                                                                   |
-| ------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0–10s  | Yaba Heights               | “A plumber needs fittings now. The owner is across town. Here’s how they handle the supply run in our simulated job.”                                 |
-| 10–20s | The 500 XLM limit          | “The owner authorized up to 500 XLM. The crew has spent 125, leaving 375. The money stays in the business account until a purchase.”                  |
-| 20–30s | Pay 75 XLM as the worker   | “The plumber pays 75 for fittings with their own key. Now the job has 300 left.”                                                                      |
-| 30–42s | Attempt 301 XLM            | “This purchase is smaller than the original limit. Watch what happens. It’s blocked by one XLM because every purchase counts toward the same budget.” |
-| 42–51s | Revoke access as the owner | “The job ends early. The owner closes access. There’s no unused cash advance to chase down.”                                                          |
-| 51–60s | Export the job report      | “The report shows 200 spent and 300 unused. The declined attempt never counts as an expense.”                                                         |
+| Time   | Show                                      | Say                                                                                                                                               |
+| ------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0–10s  | Yaba Heights                              | “Tunde needs pipe fittings. His boss is across town. She approves five XLM at one shop for one hour. Let’s try three purchases in the simulator.” |
+| 10–20s | Try other supplier → Check supplier       | “Three XLM fits the budget. Can he send it somewhere else? Blocked. All five are still available.”                                                |
+| 20–30s | Make payment → Simulate payment           | “Same amount, approved shop. The business pays directly. Tunde never fronts the money.”                                                           |
+| 30–40s | Try over limit → Check spending limit     | “Same shop, same price. This time it would bring spending to six. Blocked again.”                                                                 |
+| 40–48s | Revoke access                             | “The repair is done. Access ends early. The owner keeps the remaining two.”                                                                       |
+| 48–60s | Testnet proof → Check receipts on Stellar | “Here’s the run on Stellar Testnet. Our contract checks who gets paid. OpenZeppelin checks how much. Only one worker payment settled.”            |
 
 ## Show the Stellar evidence
 
-Open **Testnet proof** and choose **Check receipts on Stellar**. The [five transactions](TESTNET.md) cover deployment, funding, permission, payment and revocation. The declined attempt appears between payment and revocation. Its [saved policy diagnostic](run/worker.json) shows error 3221 during signed simulation. The browser sent no second transfer, so there is no sixth transaction.
+The [five transactions](TESTNET.md) cover account creation, funding, authorization, payment and revocation. The [worker report](supplier-run/worker.json) records two signed simulations. Error 4101 came from the Ààlà supplier policy and error 3221 came from OpenZeppelin’s spending policy. Neither attempt went to settlement.
 
-For a live run, use a funded owner smart account with a passkey. Use a separate worker phone or a separate signer in the same tab. Keep the worker page open because its Ed25519 key lives only in memory.
-
-1. Prepare the owner and worker sessions using the [two-session walkthrough](../README.md#run-a-fresh-two-session-demo). For a short live stage slot, authorize the **5 XLM** job in advance.
-2. Pay **3 XLM** as the worker. Keep the receipt visible, then ask, “Can he spend the same amount again?”
-3. Use **Try over limit**. Point to the diagnostic and the unchanged **2 XLM**. An outage or generic error cannot establish that the policy blocked the request.
-4. Refresh the owner view and revoke access. Refresh the worker view and show the missing payment controls. Finish with the [report](../public/Aala-job-report.pdf) from the video or the new session’s downloaded report.
+For a live run, follow the [two-session walkthrough](../README.md#run-a-fresh-two-session-demo). Authorize the 5 XLM job in advance if stage time is short. Keep the worker page open because the worker’s Ed25519 key lives only in memory. Choose **Send Testnet XLM** for the approved purchase. Refresh the owner’s view to show that only one transfer settled. Revoke access, refresh the worker’s view and finish with the [report](../public/Aala-supplier-report.pdf).
 
 ## Questions judges may ask
 
-**Why Stellar?** The owner’s smart account can recognize a separate worker signer. A Soroban rule scopes that signer to the XLM token contract, and the spending policy checks cumulative transfers. The owner can remove the rule without rotating the owner key.
+**Why Stellar?** The owner’s smart account can recognize a separate worker signer. A Soroban rule scopes that signer to the XLM token contract, and both the approved destination and the cumulative budget are enforced by contracts. The owner can remove the rule without rotating the owner key.
 
-**Can a worker pay themselves?** Yes. Any supported recipient is eligible. The limit bounds exposure. A payment record proves where XLM went, but only a supplier receipt or other evidence can establish what was bought.
+**Can a worker pay themselves?** The supplier policy rejects the worker’s signing address at setup. The owner must verify the address belongs to the intended supplier. A worker could control another address, and a transfer cannot prove delivery. If a supplier runs out of stock, the owner can revoke access and authorize a different shop.
 
 **What if the phone disappears?** The owner can revoke the rule. Its expiry is a ledger number, so the displayed duration is an estimate. Closing the worker page loses the in-memory key and leaves the on-chain rule in place until revocation or expiry.
 
 **Who would adopt this first?** Our first hypothesis is a small contractor with crews buying urgent materials from suppliers willing to accept Stellar payments. Testnet XLM demonstrates the workflow. Supplier acceptance and the preferred payment asset still need validation.
 
 ## Validate before the next rehearsal
+
+Use the [pilot guide](PILOT.md) to record what happened and any unresolved obstacles.
 
 | Ask                                    | Question                                                                                                             | Evidence to capture                                                                |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |

@@ -1,5 +1,35 @@
 # Ààlà on Stellar Testnet
 
+## One approved supplier · 30 December 2026, 10:18 UTC
+
+The owner granted a 5 XLM budget for about one hour at Yaba Heights. A worker tried three 3 XLM transfers. Only the approved purchase settled. The job, people and shop are examples. The transfers used free Testnet XLM in two isolated Chromium sessions with a virtual owner passkey and a separate worker key.
+
+[Check all five receipts in the app](https://site-spend-three.vercel.app/#proof) · [Owner report](supplier-run/owner.json) · [Worker report](supplier-run/worker.json) · [Printable PDF](../public/Aala-supplier-report.pdf)
+
+### Contract deployment
+
+The [Ààlà supplier policy](../contracts/supplier/src/lib.rs) is deployed at [`CBJLHBP62WX7EJL2WC4VHL5UALUTTRXBAAJFUNZFSQOLOMTKAE2LFEEN`](https://stellar.expert/explorer/testnet/contract/CBJLHBP62WX7EJL2WC4VHL5UALUTTRXBAAJFUNZFSQOLOMTKAE2LFEEN). Its [Wasm upload](https://stellar.expert/explorer/testnet/tx/0fde0754617cfdce69124f6b98b9150d3bc8820cc12db3b9cc3f772ab56604c1) and [deployment](https://stellar.expert/explorer/testnet/tx/89d9e8fa26c0f9a8d862b8b6b6806d46b79974b974932964a971535cd551f1aa) are two setup transactions separate from the five job receipts. See the [deployment record](../contracts/supplier/testnet.json) for the Wasm digest and ledgers.
+
+The owner’s [smart account](https://stellar.expert/explorer/testnet/contract/CA2SE5EGIEDVKN53NMZLLP5HBFDPTJ7GG2B3YCGZD2HU2YBA2BBJBGO4) is `CA2SE5EGIEDVKN53NMZLLP5HBFDPTJ7GG2B3YCGZD2HU2YBA2BBJBGO4`. The approved Testnet supplier is `GCZFQVXWZRSKFXPRSOK5OXMVHIG3VWEK7KSWMHHTK44T2QLTQ7AYTSSO`.
+
+| Action                                                                                                                                   |    Ledger | Result                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | --------: | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [Create account](https://stellar.expert/explorer/testnet/tx/968ee91a423d775245f935bdcaf96337d3e620b10f3987c2b0ca317870fcd881)            | 6,520,444 | The owner registered a WebAuthn signer.                                                                                              |
+| [Fund account](https://stellar.expert/explorer/testnet/tx/f466ddfc2f061857b657e3039a6dda6e6a45f71d0defac84f10169dd36ec12a9)              | 6,520,446 | The smart account received Testnet XLM.                                                                                              |
+| [Authorize the worker](https://stellar.expert/explorer/testnet/tx/66c24280dc2a072068647dbf3925b8daee38b7d117349566871c7f83a372f7c9)      | 6,520,450 | Rule 1 bound one worker to the native XLM contract, the supplier policy and the cumulative spending policy through ledger 6,521,168. |
+| [Try another supplier](supplier-run/supplier-blocked.png)                                                                                | 6,520,452 | Signed simulation returned supplier error `4101`. All 5 XLM remained available.                                                      |
+| [Pay the approved supplier](https://stellar.expert/explorer/testnet/tx/27c702c2c88bc73ffa2494da9ba7a867cd7fd32fd086b706fde13fb472013650) | 6,520,454 | The worker signed a 3 XLM payment from the smart account. The owner independently matched the transfer.                              |
+| [Try another 3 XLM](supplier-run/blocked.png)                                                                                            | 6,520,454 | Signed simulation against the latest closed ledger returned spending error `3221`. Only 2 XLM remained.                              |
+| [Revoke access](https://stellar.expert/explorer/testnet/tx/af33bf8d94ae82c9ce9e527e83db4a28b7f9db60f0576832c75fd8876037f4b8)             | 6,520,457 | The owner removed the worker rule. Both sessions showed revocation.                                                                  |
+
+### What can be verified
+
+- Stellar RPC returned `SUCCESS` for all [five job transactions](supplier-run/confirmed.json). Run `npm run verify:receipts` while RPC history is available. The [archived transaction envelopes](supplier-run/envelopes.json) let `npm test` check the hashes and the transaction contents offline. The archived hashes alone cannot establish settlement.
+- The [browser test](../tests/testnet.mjs) counted submissions before and after each challenge. Neither challenge sent a transaction, so neither has a transaction hash. The [worker report](supplier-run/worker.json) includes the attempted invocation and returned diagnostic XDR. These are local records of simulated calls. To repeat both checks on Testnet, use `npm run verify:testnet` with Chromium installed.
+- Run `npm run verify:supplier` to read the deployed Wasm. After [building from source](../contracts/supplier/README.md), add `-- --local` to check its bytes against the local build. The owner exported after revocation and the worker exported beforehand, so their status fields differ.
+
+The [original video](https://youtu.be/26v5uTeDr4c) covers the earlier cap-only run below. Its own report and transaction links remain available.
+
 ## Video demonstration · 27 December 2026, 10:05 UTC
 
 **5 XLM authorized, 3 XLM spent, 2 XLM unused.** At Yaba Heights, the worker paid 3 XLM for a supply run. A second purchase for the same amount would have taken total spending to 6 XLM, so the spending policy blocked it. The owner then revoked access.

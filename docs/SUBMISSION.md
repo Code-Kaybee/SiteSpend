@@ -1,31 +1,31 @@
 # Ààlà
 
-[Try the demo](https://code-kaybee.github.io/SiteSpend/) · [Watch the video](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) · [View the source](https://github.com/Code-Kaybee/SiteSpend)
+[Try the demo](https://site-spend-three.vercel.app/) · [Watch the video](https://code-kaybee.github.io/SiteSpend/Aala-demo.mp4?v=2) · [View the source](https://github.com/Code-Kaybee/SiteSpend)
 
 [Square logo for upload (1024 × 1024 PNG)](https://code-kaybee.github.io/SiteSpend/brand/aala-profile.png) · [Transparent logo for light backgrounds](../public/brand/aala-logo.png) · [Transparent logo for dark backgrounds](../public/brand/aala-logo-white.png)
 
 ## One line
 
-Give a field worker a temporary spending limit on a business account, with every purchase checked by Stellar.
+Ààlà means “limit” in Yorùbá. You decide which supplier a worker can pay from your account, how much they can spend and when access ends. You keep your key and any unused money.
 
 ## What we built
 
-A pipe bursts at a Lagos construction site. The plumber needs fittings and the owner is across town. With a cash advance, the contractor has to reconcile the change. If the plumber pays out of pocket, he has to wait for reimbursement.
+A pipe bursts at a Lagos construction site. Tunde needs fittings and the owner is across town. With a cash advance, the contractor has to reconcile the change. If Tunde pays out of pocket, he has to wait for reimbursement.
 
-Ààlà means “limit” in Yorùbá. With a passkey, the owner approves the worker’s public key, a spending cap and a time limit. The worker signs purchases independently. The business pays the recipient directly. The owner can end access early, reconcile the transfers and download a job report. Unused funds stay in the business account.
+With Ààlà, the owner uses a passkey to approve one worker, one supplier, a spending cap and an expiry. Tunde signs with his own key. The supplier receives payment directly from the business account, even while the owner is offline. The owner can end access early and export a job report.
 
 ## Why this fits Full Orbit
 
-We used Stellar’s delegated authorization for a human supply run. Smart Account Kit handles the owner passkey and rule changes. An OpenZeppelin Soroban spending policy caps the sum of the worker’s XLM transfers. Ààlà matches policy events to token transfers so the owner can independently see what settled, even when the worker uses a separate browser.
+Stellar Smart Account Kit handles the owner’s passkey and delegated authorization. We built a [Soroban policy in Rust](../contracts/supplier/) that checks the supplier’s address on each payment. It works alongside OpenZeppelin’s cumulative spending policy on the same worker rule. Both checks run on Stellar, even if someone changes the browser interface.
 
 ## What to watch
 
-The same 3 XLM purchase gets two different answers. With a [5 XLM budget](https://stellar.expert/explorer/testnet/tx/21825bc77582d203cbb396ec3a6c2946ef1d467fa6ae8711802d1282d138fa5d), the [first transfer settles](https://stellar.expert/explorer/testnet/tx/bb8ea08eac266c4d310ef789e8b99c07719af601df0ab90ecda5859c05b51ca0). The second would bring total spending to 6 XLM. The policy rejects the signed simulation with error 3221, and the client submits nothing. The owner then [revokes access](https://stellar.expert/explorer/testnet/tx/b0d4ac0415dce23c26801f5c9860e0de0ab1b3af2fe2c5b009b567c8fb19243d) with 2 XLM unused.
+We tried the same 3 XLM purchase three times on Stellar Testnet with a [5 XLM budget](https://stellar.expert/explorer/testnet/tx/66c24280dc2a072068647dbf3925b8daee38b7d117349566871c7f83a372f7c9). A different supplier was blocked. The [approved supplier received 3 XLM](https://stellar.expert/explorer/testnet/tx/27c702c2c88bc73ffa2494da9ba7a867cd7fd32fd086b706fde13fb472013650). A repeat purchase would have brought total spending to 6 XLM, so the spending policy blocked it. Neither rejected simulation submitted a transfer. The owner [revoked access](https://stellar.expert/explorer/testnet/tx/af33bf8d94ae82c9ce9e527e83db4a28b7f9db60f0576832c75fd8876037f4b8) with 2 XLM unused.
 
-Open [Testnet proof](https://code-kaybee.github.io/SiteSpend/#proof) to watch the 55-second walkthrough, inspect all five confirmed transactions and read the final job report without connecting a wallet. The Testnet smart account is `CAMJXNU73OXHZH2ECFUCX5UBHNUAPXRRPUUIRXILOZIZA3GCKNW4YRMZ`.
+[Verify the five receipts](https://site-spend-three.vercel.app/#proof) or [inspect the contract and both simulation diagnostics](TESTNET.md). The supplier policy is `CBJLHBP62WX7EJL2WC4VHL5UALUTTRXBAAJFUNZFSQOLOMTKAE2LFEEN` on Testnet. The [55-second YouTube walkthrough](https://youtu.be/26v5uTeDr4c) shows the earlier spending-limit demo. The interactive demo now includes the supplier check.
 
 ## What we tested and what comes next
 
-We exercised the Testnet flow in separate Chromium sessions with a virtual owner authenticator and a temporary worker signer. The supplier and job are examples. The worker can pay any recipient within the cap. The app also offers a separate local simulation.
+We tested separate owner and worker browsers with a virtual WebAuthn authenticator and a temporary worker signer. The local simulation replays the same amounts. The shop and job are examples. No external pilot or independent audit has been completed.
 
-Our first target is a small contractor with crews buying materials across multiple sites. We plan to replay a recent supply run with a contractor and supplier, measure time to payment, worker out-of-pocket costs and unreconciled change, and check which payment asset the supplier would accept.
+Our [first pilot](PILOT.md) will examine how contractors handle a recent supply run, how long payment takes, who advances the money and which asset the supplier would accept.
