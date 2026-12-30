@@ -1,0 +1,13 @@
+{
+  "network": "Stellar Testnet",
+  "contractId": "CBJLHBP62WX7EJL2WC4VHL5UALUTTRXBAAJFUNZFSQOLOMTKAE2LFEEN",
+  "wasmSha256": "c8b6b94719eef86da6b28d8c61bc65523c4981d824327ba3bf43cba04c3e980c",
+  "upload": {
+    "hash": "0fde0754617cfdce69124f6b98b9150d3bc8820cc12db3b9cc3f772ab56604c1",
+    "ledger": 6520428
+  },
+  "deployment": {
+    "hash": "89d9e8fa26c0f9a8d862b8b6b6806d46b79974b974932964a971535cd551f1aa",
+    "ledger": 6520429
+  }
+}
